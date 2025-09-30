@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EstudianteRepository extends JpaRepository<Estudiante, Integer> {
-    // Spring Data JPA provee métodos automáticamente:
-    // save(), findAll(), findById(), delete(), etc.
+    // Spring Data JPA provee automáticamente:
+    // save(), findAll(), findById(), deleteById(), count(), etc.
 }

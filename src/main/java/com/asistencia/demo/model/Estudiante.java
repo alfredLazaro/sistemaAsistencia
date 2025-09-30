@@ -1,7 +1,7 @@
-package com.asistencia.model;
+package com.asistencia.demo.model;
 
-import javax.persistence.*;
-//import javax.validation.constraints.*;
+// ✅ PARA SPRING BOOT 3.5.5 - USA JAKARTA
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -9,9 +9,8 @@ import java.time.LocalDateTime;
 public class Estudiante {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Corregido
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstudiante;
-    
     
     @Column(name = "cedula_identidad", length = 20, unique = true, nullable = false)
     private String cedulaIdentidad;
@@ -28,7 +27,7 @@ public class Estudiante {
     @Column(name = "update_date")
     private LocalDateTime updateDate;
 
-    // Constructor vacío (OBLIGATORIO para JPA)
+    // Constructor vacío (IMPORTANTE)
     public Estudiante() {
     }
 
@@ -40,63 +39,22 @@ public class Estudiante {
         this.creationDate = LocalDateTime.now();
     }
 
-    // 🔄 Método para actualización automática de fechas
-    @PrePersist
-    protected void onCreate() {
-        creationDate = LocalDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updateDate = LocalDateTime.now();
-    }
-
-    // 📝 Getters y Setters (OBLIGATORIOS)
-    public Integer getIdEstudiante() {
-        return idEstudiante;
-    }
-
-    public void setIdEstudiante(Integer idEstudiante) {
-        this.idEstudiante = idEstudiante;
-    }
-
-    public String getCedulaIdentidad() {
-        return cedulaIdentidad;
-    }
-
-    public void setCedulaIdentidad(String cedulaIdentidad) {
-        this.cedulaIdentidad = cedulaIdentidad;
-    }
-
-    public String getCorreoInstitucional() {
-        return correoInstitucional;
-    }
-
-    public void setCorreoInstitucional(String correoInstitucional) {
-        this.correoInstitucional = correoInstitucional;
-    }
-
-    public String getNroCelular() {
-        return nroCelular;
-    }
-
-    public void setNroCelular(String nroCelular) {
-        this.nroCelular = nroCelular;
-    }
-
-    public LocalDateTime getCreationDate() {
-        return creationDate;
-    }
-
-    public void setCreationDate(LocalDateTime creationDate) {
-        this.creationDate = creationDate;
-    }
-
-    public LocalDateTime getUpdateDate() {
-        return updateDate;
-    }
-
-    public void setUpdateDate(LocalDateTime updateDate) {
-        this.updateDate = updateDate;
-    }
+    // Getters y Setters (OBLIGATORIOS)
+    public Integer getIdEstudiante() { return idEstudiante; }
+    public void setIdEstudiante(Integer idEstudiante) { this.idEstudiante = idEstudiante; }
+    
+    public String getCedulaIdentidad() { return cedulaIdentidad; }
+    public void setCedulaIdentidad(String cedulaIdentidad) { this.cedulaIdentidad = cedulaIdentidad; }
+    
+    public String getCorreoInstitucional() { return correoInstitucional; }
+    public void setCorreoInstitucional(String correoInstitucional) { this.correoInstitucional = correoInstitucional; }
+    
+    public String getNroCelular() { return nroCelular; }
+    public void setNroCelular(String nroCelular) { this.nroCelular = nroCelular; }
+    
+    public LocalDateTime getCreationDate() { return creationDate; }
+    public void setCreationDate(LocalDateTime creationDate) { this.creationDate = creationDate; }
+    
+    public LocalDateTime getUpdateDate() { return updateDate; }
+    public void setUpdateDate(LocalDateTime updateDate) { this.updateDate = updateDate; }
 }
