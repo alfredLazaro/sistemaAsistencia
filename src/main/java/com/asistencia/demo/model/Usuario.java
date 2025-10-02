@@ -4,15 +4,16 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Usuario")
-public class Usuario {
+@Table(name = "usuario")
+@Inheritance(strategy = InheritanceType.JOINED)
+public abstract class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idUsuario;
-    @column(name = "nombre", length = 30, unique = true, nullable = false)
+    @column(name = "nombre", length = 30, nullable = false)
     private String nombre;
 
-    @column(name = "apellido", length = 40, unique = true, nullable = false)
+    @column(name = "apellido", length = 40, nullable = false)
     private String apellido;
 
     @Column(name = "cedula_identidad", length = 20, unique = true, nullable = false)
@@ -44,19 +45,26 @@ public class Usuario {
     public Integer getIdUsuario() { return idUsuario; }
     public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
     
+    public String getNombre(){ return nombre;}
+    public String getApellido(){ return apellido;}
     public String getCedulaIdentidad() { return cedulaIdentidad; }
     public void setCedulaIdentidad(String cedulaIdentidad) { this.cedulaIdentidad = cedulaIdentidad; }
     
     public String getCorreoInstitucional() { return correoInstitucional; }
     public void setCorreoInstitucional(String correoInstitucional) { this.correoInstitucional = correoInstitucional; }
     
-    public String gettelefono() { return telefono; }
-    public void settelefono(String telefono) { this.telefono = telefono; }
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
     
     public LocalDateTime getCreationDate() { return creationDate; }
     public void setCreationDate(LocalDateTime creationDate) { this.creationDate = creationDate; }
     
     public LocalDateTime getUpdateDate() { return updateDate; }
     public void setUpdateDate(LocalDateTime updateDate) { this.updateDate = updateDate; }
+
+    @PreUpdate
+    public void preUpdate(){
+        this.updateDate = LocalDateTime.now();
+    }
 
 }
