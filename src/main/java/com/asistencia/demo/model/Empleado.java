@@ -8,9 +8,7 @@ import java.time.LocalDateTime;
 @PrimaryKeyJoinColumn(name = "id_usuario")
 public class Empleado extends Usuario{
 
-    @Id 
-    @GeneratedVAlue(strategy = GeneartionType.IDENTITY)
-    private Integer idEmpleado;
+    
 
     @Column( name ="cargo")
     private String cargo;
@@ -27,4 +25,9 @@ public class Empleado extends Usuario{
     }
     public String getCargo(){ return cargo;}
     public void setCargo(String cargo){ this.cargo = cargo;}
+
+    public boolean isActivo(){ return activo;}
+    public void setActivo(boolean activo){ this.activo = activo;}
+
+
 }
