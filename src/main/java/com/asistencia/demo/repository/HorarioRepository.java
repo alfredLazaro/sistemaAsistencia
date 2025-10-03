@@ -8,5 +8,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface HorarioRepository extends JpaRepository<Horario, Integer> {
-    Optional<Horario> findByEmpleado(Empleado empleado);
+    /* List<Horario> findByEmpleado(Empleado empleado);
+    List<Horario> findByEmpleadoAndDiaSemana(Empleado empleado, DiaSemana diaSemana);
+    Optional<Horario> findByEmpleadoAndDiaSemanaAndHoraEntrada(Empleado empleado, DiaSemana diaSemana, LocalTime horaEntrada); */
 }

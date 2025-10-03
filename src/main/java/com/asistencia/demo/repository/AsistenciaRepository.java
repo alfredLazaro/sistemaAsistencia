@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Integer> {
-    List<Asistencia> findByEmpleadoAndFechaAsistenciaBetween(Empleado empleado, LocalDate inicio, LocalDate fin);
-    List<Asistencia> findByFechaAsistencia(LocalDate fecha);
+    /* List<Asistencia> findByEmpleadoAndFechaAsistenciaBetween(Empleado empleado, LocalDate inicio, LocalDate fin);
+    List<Asistencia> findByFechaAsistencia(LocalDate fecha); */
 }

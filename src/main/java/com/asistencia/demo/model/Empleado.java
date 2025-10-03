@@ -1,33 +1,45 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name="empleado")
 @PrimaryKeyJoinColumn(name = "id_usuario")
 public class Empleado extends Usuario{
 
-    
-
-    @Column( name ="cargo")
+    @Column( name = "cargo")
     private String cargo;
 
-    @Column( name ="activo")
+    @Column( name = "activo")
     private boolean activo = true;
+
+    //relacion uno a uno: cada empleado tiene un horario asignado
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+
+    private List<Horario> horarios;
+
+    //relacion uno a muchos: un empleado tiene muchas asistencia
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL)
+    private List<Asistencia> asistencias;
 
     public Empleado(){}
 
-    public Empleado(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono,String cargo){
-        super(nombre,apellido,cedulaIdentidad,correoInstitucional,telefono);
-        this.cargo=cargo;
-        
+    public Empleado(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono, String cargo) {
+        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono);
+        this.cargo = cargo;
     }
-    public String getCargo(){ return cargo;}
-    public void setCargo(String cargo){ this.cargo = cargo;}
 
-    public boolean isActivo(){ return activo;}
-    public void setActivo(boolean activo){ this.activo = activo;}
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
 
+    public boolean isActivo() { return activo; }
+    public void setActivo(boolean activo) { this.activo = activo; }
+
+    public List<Horario> getHorarios() { return horarios; }
+    public void setHorarios(List<Horario> horarios) { this.horarios = horarios; }
+
+    public List<Asistencia> getAsistencias() { return asistencias; }
+    public void setAsistencias(List<Asistencia> asistencias) { this.asistencias = asistencias; }
 
 }

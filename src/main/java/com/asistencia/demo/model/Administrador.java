@@ -1,7 +1,7 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name= "administrador")
@@ -14,15 +14,24 @@ public class Administrador extends Usuario{
     @Column(name = "contrasena", length = 30, nullable = false)
     private String contrasena;
 
+    //relacion: un administrador puede supervisar muchas asistencias
+    @OneToMany(mappedBy= "administradorSupervisor")
+    private List<Asistencia> asistenciaSupervisadas;
+
     public Administrador(){}
     
-    public Administrador(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional,String telefono,String nombreUsuario, String password){
-        super(nombre, apellido, cedulaIdentidad, correoInstitucional,telefono);
-        this.nombreUsuario=nombreUsuario;
-        this.contrasena=contrasena;
+    public Administrador(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono, String nombreUsuario, String contrasena) {
+        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono);
+        this.nombreUsuario = nombreUsuario;
+        this.contrasena = contrasena;
     }
-    public String getNombreUsuario(){return nombreUsuario;}
 
-    public String getContrasena(){return contrasena;}
+    public String getNombreUsuario() { return nombreUsuario; }
+    public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
 
+    public String getContrasena() { return contrasena; }
+    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+
+    public List<Asistencia> getAsistenciaSupervisadas() { return asistenciaSupervisadas; }
+    public void setAsistenciaSupervisadas(List<Asistencia> asistenciaSupervisadas) { this.asistenciaSupervisadas = asistenciaSupervisadas; }
 }

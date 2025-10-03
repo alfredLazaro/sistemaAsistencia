@@ -1,6 +1,8 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "ubicacion")
@@ -28,5 +30,110 @@ public class Ubicacion {
     @OneToMany(mappedBy = "ubicacion")
     private List<Asistencia> asistencias;
     
-    // Constructores, getters y setters
+     public Ubicacion() {
+    }
+    
+    // Constructor con parámetros básicos
+    public Ubicacion(String nombre, String direccion, Double latitud, Double longitud) {
+        this.nombre = nombre;
+        this.direccion = direccion;
+        this.latitud = latitud;
+        this.longitud = longitud;
+    }
+    
+    // Constructor con todos los parámetros (excepto id y lista)
+    public Ubicacion(String nombre, String direccion, Double latitud, Double longitud, Integer radioPermitidoMetros) {
+        this.nombre = nombre;
+        this.direccion = direccion;
+        this.latitud = latitud;
+        this.longitud = longitud;
+        this.radioPermitidoMetros = radioPermitidoMetros;
+    }
+    
+    // ========== GETTERS ==========
+    
+    public Integer getIdUbicacion() {
+        return idUbicacion;
+    }
+    
+    public String getNombre() {
+        return nombre;
+    }
+    
+    public String getDireccion() {
+        return direccion;
+    }
+    
+    public Double getLatitud() {
+        return latitud;
+    }
+    
+    public Double getLongitud() {
+        return longitud;
+    }
+    
+    public Integer getRadioPermitidoMetros() {
+        return radioPermitidoMetros;
+    }
+    
+    public List<Asistencia> getAsistencias() {
+        return asistencias;
+    }
+    
+    // ========== SETTERS ==========
+    
+    public void setIdUbicacion(Integer idUbicacion) {
+        this.idUbicacion = idUbicacion;
+    }
+    
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+    
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+    
+    public void setLatitud(Double latitud) {
+        this.latitud = latitud;
+    }
+    
+    public void setLongitud(Double longitud) {
+        this.longitud = longitud;
+    }
+    
+    public void setRadioPermitidoMetros(Integer radioPermitidoMetros) {
+        this.radioPermitidoMetros = radioPermitidoMetros;
+    }
+    
+    public void setAsistencias(List<Asistencia> asistencias) {
+        this.asistencias = asistencias;
+    }
+    
+    // ========== MÉTODOS UTILES ==========
+    
+    // Método para agregar una asistencia a la lista
+    public void agregarAsistencia(Asistencia asistencia) {
+        this.asistencias.add(asistencia);
+        asistencia.setUbicacion(this);
+    }
+    
+    // Método para remover una asistencia de la lista
+    public void removerAsistencia(Asistencia asistencia) {
+        this.asistencias.remove(asistencia);
+        asistencia.setUbicacion(null);
+    }
+    
+    // Método toString para debugging
+    @Override
+    public String toString() {
+        return "Ubicacion{" +
+                "idUbicacion=" + idUbicacion +
+                ", nombre='" + nombre + '\'' +
+                ", direccion='" + direccion + '\'' +
+                ", latitud=" + latitud +
+                ", longitud=" + longitud +
+                ", radioPermitidoMetros=" + radioPermitidoMetros +
+                '}';
+    }
 }
