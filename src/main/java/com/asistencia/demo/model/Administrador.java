@@ -11,7 +11,7 @@ public class Administrador extends Usuario{
     @Column(name = "nombre_usuario", length = 20, unique = true, nullable = false)
     private String nombreUsuario;
 
-    @column(name = "contrasena", length = 30, nullable = false)
+    @Column(name = "contrasena", length = 30, nullable = false)
     private String contrasena;
 
     public Administrador(){}

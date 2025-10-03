@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AdministradorRepository extends JpaRepository<Administrador,Integer>{
-    Optional<Administrador> findByNombreUsuario(String nombreUsuario);
+    //Optional<Administrador> findByNombreUsuario(String nombreUsuario);
 }

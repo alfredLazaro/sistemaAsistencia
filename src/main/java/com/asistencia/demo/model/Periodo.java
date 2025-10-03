@@ -12,12 +12,12 @@ public class Periodo{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idPeriodo;
 
-    @column(name = "dia_semana")
+    @Column(name = "dia_semana")
     private Integer diaSemana;
 
-    @column(name = "hora_ingreso")
+    @Column(name = "hora_ingreso")
     private Integer horaIngreso;
 
-    @column(name = "hora_salida")
+    @Column(name = "hora_salida")
     private Integer horaSalida;
 }

@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EmpleadoRepository extends JpaRepository<Empleado,Integer>{
-    List<Empleado> findByActivoTrue();
-    List<Empleado> findByCargo(String cargo);
+    /* List<Empleado> findByActivoTrue();
+    List<Empleado> findByCargo(String cargo); */
 }

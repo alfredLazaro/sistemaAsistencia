@@ -10,10 +10,10 @@ public abstract class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idUsuario;
-    @column(name = "nombre", length = 30, nullable = false)
+    @Column(name = "nombre", length = 30, nullable = false)
     private String nombre;
 
-    @column(name = "apellido", length = 40, nullable = false)
+    @Column(name = "apellido", length = 40, nullable = false)
     private String apellido;
 
     @Column(name = "cedula_identidad", length = 20, unique = true, nullable = false)
