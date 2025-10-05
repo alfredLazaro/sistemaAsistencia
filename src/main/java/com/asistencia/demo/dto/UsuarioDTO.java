@@ -44,7 +44,7 @@ public class UsuarioDTO {
         this.creationDate = creationDate;
         this.updateDate = updateDate;
     }
-    public static UsuarioDTO toDTO(Usuario usuario) {
+    /* public static UsuarioDTO toDTO(Usuario usuario) {
     return new UsuarioDTO(
         usuario.getIdUsuario(),
         usuario.getNombre(),
@@ -55,7 +55,7 @@ public class UsuarioDTO {
         usuario.getCreationDate(),
         usuario.getUpdateDate()
     );
-}
+} */
 
     // Getters y Setters
     public Integer getIdUsuario() {
