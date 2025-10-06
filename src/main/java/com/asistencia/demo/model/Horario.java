@@ -27,6 +27,8 @@ public class Horario {
     @ManyToOne
     @JoinColumn(name = "id_empleado", nullable = false)
     private Empleado empleado;
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Horario> horarios = new ArrayList<>();
     
     public Horario() {}
 
@@ -62,4 +64,15 @@ public class Horario {
     
     public Empleado getEmpleado() { return empleado; }
     public void setEmpleado(Empleado empleado) { this.empleado = empleado; }
+
+    // Métodos útiles para manejar horarios
+    public void agregarHorario(Horario horario) {
+        horarios.add(horario);
+        horario.setEmpleado(this);
+    }
+
+    public void removerHorario(Horario horario) {
+        horarios.remove(horario);
+        horario.setEmpleado(null);
+    }
 }
