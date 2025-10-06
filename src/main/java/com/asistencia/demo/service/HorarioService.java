@@ -1,8 +1,11 @@
 package com.asistencia.demo.service;
 
-import com.asistencia.demo.dto.EstudianteDTO;
-import com.asistencia.demo.model.Estudiante;
-import com.asistencia.demo.repository.EstudianteRepository;
+import com.asistencia.demo.dto.HorarioRequestDTO;
+import com.asistencia.demo.dto.HorarioResponseDTO;
+import com.asistencia.demo.model.Horario;
+import com.asistencia.demo.repository.HorarioRepository;
+import com.asistencia.demo.repository.EmpleadoRepository;
+import com.asistencia.demo.repository.AdministradorRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
