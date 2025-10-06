@@ -1,7 +1,8 @@
 package com.asistencia.demo.controller;
 
-import com.asistencia.demo.dto.EstudianteDTO;
-import com.asistencia.demo.service.EstudianteService;
+import com.asistencia.demo.dto.HorarioRequestDTO;
+import com.asistencia.demo.dto.HorarioResponseDTO;
+import com.asistencia.demo.service.HorarioService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

@@ -1,0 +1,67 @@
+package com.asistencia.demo.dto;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDateTime;
+
+public class EmpleadoCreateDTO {
+    
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(min = 2, max = 30, message = "El nombre debe tener entre 2 y 30 caracteres")
+    @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$", message = "El nombre solo puede contener letras y espacios")
+    private String nombre;
+    
+    @NotBlank(message = "El apellido es obligatorio")
+    @Size(min = 2, max = 40, message = "El apellido debe tener entre 2 y 40 caracteres")
+    @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$", message = "El apellido solo puede contener letras y espacios")
+    private String apellido;
+    
+    @NotBlank(message = "La cédula de identidad es obligatoria")
+    @Size(min = 6, max = 15, message = "La cédula debe tener entre 6 y 15 caracteres")
+    @Pattern(regexp = "^[0-9]+$", message = "La cédula solo puede contener números")
+    private String cedulaIdentidad;
+    
+    @NotBlank(message = "El correo institucional es obligatorio")
+    @Email(message = "El formato del correo no es válido")
+    @Size(max = 100, message = "El correo no puede exceder 100 caracteres")
+    private String correoInstitucional;
+    
+    @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
+    @Pattern(regexp = "^[0-9+\\-\\s]*$", message = "Formato de teléfono no válido")
+    private String telefono;
+    
+    @NotBlank(message = "El cargo es obligatorio")
+    @Size(min = 2, max = 100, message = "El cargo debe tener entre 2 y 100 caracteres")
+    private String cargo;
+    
+    // Constructores
+    public EmpleadoCreateDTO() {}
+    
+    public EmpleadoCreateDTO(String nombre, String apellido, String cedulaIdentidad, 
+                           String correoInstitucional, String telefono, String cargo) {
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.cedulaIdentidad = cedulaIdentidad;
+        this.correoInstitucional = correoInstitucional;
+        this.telefono = telefono;
+        this.cargo = cargo;
+    }
+    
+    // Getters y Setters
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    
+    public String getApellido() { return apellido; }
+    public void setApellido(String apellido) { this.apellido = apellido; }
+    
+    public String getCedulaIdentidad() { return cedulaIdentidad; }
+    public void setCedulaIdentidad(String cedulaIdentidad) { this.cedulaIdentidad = cedulaIdentidad; }
+    
+    public String getCorreoInstitucional() { return correoInstitucional; }
+    public void setCorreoInstitucional(String correoInstitucional) { this.correoInstitucional = correoInstitucional; }
+    
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+    
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
+}
