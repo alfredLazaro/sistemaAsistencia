@@ -34,5 +34,6 @@ public class CodigoQR {
     @JoinColumn(name = "id_administrador_generador")
     private Administrador administradorGenerador;
     
+    public CodigoQR(){}
     // Getters y setters
 }

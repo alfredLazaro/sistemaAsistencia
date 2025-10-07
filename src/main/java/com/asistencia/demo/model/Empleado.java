@@ -14,9 +14,8 @@ public class Empleado extends Usuario{
     @Column( name = "activo")
     private boolean activo = true;
 
-    //relacion uno a uno: cada empleado tiene un horario asignado
+    //relacion uno a muchos: cada empleado tiene un horario asignado
     @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL,fetch = FetchType.LAZY)
-
     private List<Horario> horarios;
 
     //relacion uno a muchos: un empleado tiene muchas asistencia

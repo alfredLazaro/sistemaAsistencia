@@ -19,10 +19,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
-    }
     // Manejar errores de negocio (como cédula duplicada)
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleBusinessExceptions(RuntimeException ex) {

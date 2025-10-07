@@ -20,7 +20,5 @@ public interface AdministradorRepository extends JpaRepository<Administrador, In
     @Query("SELECT COUNT(a) > 0 FROM Administrador a WHERE a.nombreUsuario = :nombreUsuario")
     boolean existsByNombreUsuario(@Param("nombreUsuario") String nombreUsuario);
     
-    // Buscar administradores activos (si implementas soft delete)
-    @Query("SELECT a FROM Administrador a WHERE a.activo = true")
-    List<Administrador> findByActivoTrue();
+    
 }

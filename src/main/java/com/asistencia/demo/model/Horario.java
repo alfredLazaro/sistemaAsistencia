@@ -28,8 +28,6 @@ public class Horario {
     @ManyToOne
     @JoinColumn(name = "id_empleado", nullable = false)
     private Empleado empleado;
-/*     @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Horario> horarios = new ArrayList<>(); */
     
     public Horario() {}
 

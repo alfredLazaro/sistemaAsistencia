@@ -18,5 +18,6 @@ public class MetodoMarcado {
     @Column(name = "activo")
     private Boolean activo = true;
     
+    public MetodoMarcado(){}
     // Getters y setters
 }

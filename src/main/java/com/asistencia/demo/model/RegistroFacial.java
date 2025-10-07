@@ -28,5 +28,6 @@ public class RegistroFacial {
     @Column(name = "confianza_minima")
     private Double confianzaMinima = 0.85; // % mínimo de confianza
     
+    public RegistroFacial(){}
     // Getters y setters
 }
