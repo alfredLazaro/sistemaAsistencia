@@ -1,6 +1,7 @@
 package com.asistencia.demo.dto;
 
 import jakarta.validation.constraints.*;
+import com.asistencia.demo.model.DiaSemana;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 public class HorarioResponseDTO {

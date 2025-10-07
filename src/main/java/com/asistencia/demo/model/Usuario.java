@@ -46,7 +46,9 @@ public abstract class Usuario {
     public void setIdUsuario(Integer idUsuario) { this.idUsuario = idUsuario; }
     
     public String getNombre(){ return nombre;}
+    public void setNombre(String nombre){ this.nombre=nombre;}
     public String getApellido(){ return apellido;}
+    public void setApellido(String apellido){ this.apellido=apellido;}
     public String getCedulaIdentidad() { return cedulaIdentidad; }
     public void setCedulaIdentidad(String cedulaIdentidad) { this.cedulaIdentidad = cedulaIdentidad; }
     
