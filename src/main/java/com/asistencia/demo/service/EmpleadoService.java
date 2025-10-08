@@ -2,12 +2,16 @@ package com.asistencia.demo.service;
 
 import com.asistencia.demo.dto.EmpleadoCreateDTO;
 import com.asistencia.demo.dto.EmpleadoResponseDTO;
+import com.asistencia.demo.dto.EmpleadoUpdateDTO;
 import com.asistencia.demo.model.Empleado;
 import com.asistencia.demo.repository.EmpleadoRepository;
 import com.asistencia.demo.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -19,53 +23,138 @@ public class EmpleadoService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    // ========== CREAR EMPLEADO ==========
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO) {
-        // 🔍 PASO 1: Validar que no exista otro usuario con misma cédula o correo
         validarUnicidad(empleadoDTO.getCedulaIdentidad(), empleadoDTO.getCorreoInstitucional());
         
-        // 🏗️ PASO 2: Convertir DTO a Entidad
-        Empleado empleado = convertirDTOAEntidad(empleadoDTO);
-        
-        // 💾 PASO 3: Guardar en base de datos
+        Empleado empleado = convertirCreateDTOAEntidad(empleadoDTO);
         Empleado empleadoGuardado = empleadoRepository.save(empleado);
         
-        // 📤 PASO 4: Convertir Entidad a DTO de respuesta
-        EmpleadoResponseDTO responseDTO = convertirEntidadAResponseDTO(empleadoGuardado);
-        
-        return responseDTO;
+        return convertirEntidadAResponseDTO(empleadoGuardado);
     }
 
+    // ========== OBTENER EMPLEADO POR ID ==========
+    public EmpleadoResponseDTO obtenerEmpleado(Integer id) {
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        return convertirEntidadAResponseDTO(empleado);
+    }
+
+    // ========== LISTAR TODOS LOS EMPLEADOS ==========
+    public List<EmpleadoResponseDTO> listarEmpleados() {
+        List<Empleado> empleados = empleadoRepository.findAll();
+        
+        return empleados.stream()
+            .map(this::convertirEntidadAResponseDTO)
+            .collect(Collectors.toList());
+    }
+
+    // ========== ACTUALIZAR EMPLEADO ==========
+    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO) {
+        // Buscar empleado existente
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        // Actualizar campos permitidos
+        actualizarEntidadDesdeDTO(empleado, empleadoDTO);
+        
+        // Guardar cambios
+        Empleado empleadoActualizado = empleadoRepository.save(empleado);
+        
+        return convertirEntidadAResponseDTO(empleadoActualizado);
+    }
+
+    // ========== ELIMINAR EMPLEADO ==========
+    public void eliminarEmpleado(Integer id) {
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        // ❌ ELIMINACIÓN PERMANENTE
+        // empleadoRepository.delete(empleado);
+        
+        // ✅ RECOMENDADO: DESACTIVAR (soft delete)
+        empleado.setActivo(false);
+        empleadoRepository.save(empleado);
+    }
+
+    // ========== BUSCAR EMPLEADOS POR CARGO ==========
+    public List<EmpleadoResponseDTO> buscarPorCargo(String cargo) {
+        List<Empleado> empleados = empleadoRepository.findByCargo(cargo);
+        
+        return empleados.stream()
+            .map(this::convertirEntidadAResponseDTO)
+            .collect(Collectors.toList());
+    }
+
+    // ========== MÉTODOS ADICIONALES ÚTILES ==========
+    
+    // BUSCAR EMPLEADOS ACTIVOS
+    public List<EmpleadoResponseDTO> listarEmpleadosActivos() {
+        List<Empleado> empleados = empleadoRepository.findByActivoTrue();
+        
+        return empleados.stream()
+            .map(this::convertirEntidadAResponseDTO)
+            .collect(Collectors.toList());
+    }
+
+    // REACTIVAR EMPLEADO
+    public EmpleadoResponseDTO reactivarEmpleado(Integer id) {
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        empleado.setActivo(true);
+        Empleado empleadoReactivated = empleadoRepository.save(empleado);
+        
+        return convertirEntidadAResponseDTO(empleadoReactivated);
+    }
+
+    // BUSCAR POR CÉDULA
+    public EmpleadoResponseDTO buscarPorCedula(String cedula) {
+        Empleado empleado = empleadoRepository.findByCedulaIdentidad(cedula)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con cédula: " + cedula));
+        
+        return convertirEntidadAResponseDTO(empleado);
+    }
+
+    // ========== MÉTODOS PRIVADOS DE APOYO ==========
+
     private void validarUnicidad(String cedulaIdentidad, String correoInstitucional) {
-        // Validar que no exista otra cédula
-        boolean existeCedula = usuarioRepository.existsByCedulaIdentidad(cedulaIdentidad);
-        if (existeCedula) {
+        if (usuarioRepository.existsByCedulaIdentidad(cedulaIdentidad)) {
             throw new RuntimeException("Ya existe un usuario con la cédula: " + cedulaIdentidad);
         }
         
-        // Validar que no exista otro correo
-        boolean existeCorreo = usuarioRepository.existsByCorreoInstitucional(correoInstitucional);
-        if (existeCorreo) {
+        if (usuarioRepository.existsByCorreoInstitucional(correoInstitucional)) {
             throw new RuntimeException("Ya existe un usuario con el correo: " + correoInstitucional);
         }
     }
 
-    private Empleado convertirDTOAEntidad(EmpleadoCreateDTO dto) {
+    private Empleado convertirCreateDTOAEntidad(EmpleadoCreateDTO dto) {
         Empleado empleado = new Empleado();
         
-        // 🎯 Datos del Usuario (padre)
+        // Datos del Usuario (padre)
         empleado.setNombre(dto.getNombre());
         empleado.setApellido(dto.getApellido());
         empleado.setCedulaIdentidad(dto.getCedulaIdentidad());
         empleado.setCorreoInstitucional(dto.getCorreoInstitucional());
         empleado.setTelefono(dto.getTelefono());
         
-        // 🎯 Datos específicos del Empleado
+        // Datos específicos del Empleado
         empleado.setCargo(dto.getCargo());
-        empleado.setActivo(true); // Por defecto activo al crear
-        
-        // ⏰ Las fechas (creationDate, updateDate) se generan automáticamente con @PrePersist
+        empleado.setActivo(true);
         
         return empleado;
+    }
+
+    private void actualizarEntidadDesdeDTO(Empleado empleado, EmpleadoUpdateDTO dto) {
+        // Actualizar solo campos permitidos
+        empleado.setNombre(dto.getNombre());
+        empleado.setApellido(dto.getApellido());
+        empleado.setTelefono(dto.getTelefono());
+        empleado.setCargo(dto.getCargo());
+        empleado.setActivo(dto.getActivo());
+        
+        // 🚫 NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
     }
 
     private EmpleadoResponseDTO convertirEntidadAResponseDTO(Empleado empleado) {

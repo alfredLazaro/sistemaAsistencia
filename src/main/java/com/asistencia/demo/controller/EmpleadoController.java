@@ -27,7 +27,7 @@ public class EmpleadoController {
         return ResponseEntity.ok(response);
     }
     
-   /*  // ✅ OBTENER Empleado por ID
+    // ✅ OBTENER Empleado por ID
     @GetMapping("/{id}")
     public ResponseEntity<EmpleadoResponseDTO> obtenerEmpleado(@PathVariable Integer id) {
         EmpleadoResponseDTO response = empleadoService.obtenerEmpleado(id);
@@ -40,7 +40,12 @@ public class EmpleadoController {
         List<EmpleadoResponseDTO> response = empleadoService.listarEmpleados();
         return ResponseEntity.ok(response);
     }
-    
+    // Listar empleados activos
+    @GetMapping("/activos")
+    public ResponseEntity<List<EmpleadoResponseDTO>> listarEmpleadosActivos() {
+        List<EmpleadoResponseDTO> response = empleadoService.listarEmpleadosActivos();
+        return ResponseEntity.ok(response);
+    }
     // ✅ ACTUALIZAR Empleado
     @PutMapping("/{id}")
     public ResponseEntity<EmpleadoResponseDTO> actualizarEmpleado(
@@ -62,5 +67,5 @@ public class EmpleadoController {
     public ResponseEntity<List<EmpleadoResponseDTO>> buscarPorCargo(@PathVariable String cargo) {
         List<EmpleadoResponseDTO> response = empleadoService.buscarPorCargo(cargo);
         return ResponseEntity.ok(response);
-    } */
+    }
 }

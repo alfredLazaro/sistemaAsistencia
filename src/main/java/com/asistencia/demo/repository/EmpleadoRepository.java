@@ -6,8 +6,29 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
-public interface EmpleadoRepository extends JpaRepository<Empleado,Integer>{
-    /* List<Empleado> findByActivoTrue();
-    List<Empleado> findByCargo(String cargo); */
+public interface EmpleadoRepository extends JpaRepository<Empleado, Integer> {
+    
+    // Buscar empleados por cargo
+    @Query("SELECT e FROM Empleado e WHERE e.cargo = :cargo")
+    List<Empleado> findByCargo(@Param("cargo") String cargo);
+    
+    // Buscar empleados activos
+    @Query("SELECT e FROM Empleado e WHERE e.activo = true")
+    List<Empleado> findByActivoTrue();
+    
+    // Buscar empleado por cédula
+    @Query("SELECT e FROM Empleado e WHERE e.cedulaIdentidad = :cedula")
+    Optional<Empleado> findByCedulaIdentidad(@Param("cedula") String cedula);
+    
+    // Buscar empleados por nombre (búsqueda parcial)
+    @Query("SELECT e FROM Empleado e WHERE LOWER(e.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))")
+    List<Empleado> findByNombreContainingIgnoreCase(@Param("nombre") String nombre);
+    
+    // Contar empleados activos
+    @Query("SELECT COUNT(e) FROM Empleado e WHERE e.activo = true")
+    long countByActivoTrue();
 }
