@@ -23,7 +23,7 @@ public class EmpleadoService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    // ========== CREAR EMPLEADO ==========
+    // ========== CREAR EMPLEADO ========== se planea verificar al administrador para que se pueda crear
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO) {
         validarUnicidad(empleadoDTO.getCedulaIdentidad(), empleadoDTO.getCorreoInstitucional());
         
