@@ -41,7 +41,7 @@ public class HorarioService {
         Empleado empleado = empleadoRepository.findById(horarioDTO.getIdEmpleado())
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         
-        // Verificar si ya existe un horario para ese día
+        // Verificar si ya existe un horario para ese día (en un futuro calcular que horarios no se solapen para que existan mas en un dia)
         Optional<Horario> horarioExistente = horarioRepository
             .findByEmpleadoAndDiaSemana(empleado, horarioDTO.getDiaSemana());
         
