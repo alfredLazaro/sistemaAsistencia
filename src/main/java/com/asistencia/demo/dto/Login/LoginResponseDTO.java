@@ -1,4 +1,4 @@
-package com.asistencia.dem.dto;
+package com.asistencia.demo.dto.login;
 
 public class LoginResponseDTO {
     private Integer adminId;

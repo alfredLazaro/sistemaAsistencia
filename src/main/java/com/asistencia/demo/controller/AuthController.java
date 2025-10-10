@@ -1,12 +1,17 @@
 package com.asistencia.demo.controller;
 
-import com.asistencia.demo.dto.Login.LoginRequestDTO;
-import com.asistencia.demo.dto.Login.LoginResponseDTO;
-import com.asistencia.demo.service.authService;
+import com.asistencia.demo.dto.login.LoginRequestDTO;
+import com.asistencia.demo.dto.login.LoginResponseDTO;
+import com.asistencia.demo.service.AuthService;
+import com.asistencia.demo.model.Administrador;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
+import java.util.Map;
+import java.util.HashMap;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -27,7 +32,6 @@ public class AuthController {
                 admin.getIdUsuario(),
                 admin.getNombreUsuario(),
                 admin.getNombre(),
-                admin.getRol(),
                 "Login exitoso"
             );
             return ResponseEntity.ok(response);

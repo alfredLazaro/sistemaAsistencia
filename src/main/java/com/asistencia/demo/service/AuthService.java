@@ -6,7 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
-
+import java.util.Map;
+import java.util.HashMap;
 @Service
 public class AuthService {
     
@@ -22,7 +23,7 @@ public class AuthService {
         if (adminOpt.isEmpty()) {
             return false;
         }
-        
+        return true;
     }
     
     public Optional<Administrador> autenticar(String nombreUsuario, String contrasena) {

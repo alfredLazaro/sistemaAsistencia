@@ -22,7 +22,8 @@ public class EmpleadoService {
     
     @Autowired
     private UsuarioRepository usuarioRepository;
-
+    @Autowired
+    private AuthService authService;
     // ========== CREAR EMPLEADO ========== se planea verificar al administrador para que se pueda crear
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO, Integer adminId) {
         if (!authService.validarAdministrador(adminId)) {
