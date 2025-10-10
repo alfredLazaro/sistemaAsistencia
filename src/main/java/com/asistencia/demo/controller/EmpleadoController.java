@@ -21,10 +21,15 @@ public class EmpleadoController {
 
     // ✅ CREAR Empleado
     @PostMapping
-    public ResponseEntity<EmpleadoResponseDTO> crearEmpleado(
-            @Valid @RequestBody EmpleadoCreateDTO empleadoDTO) {
-        EmpleadoResponseDTO response = empleadoService.crearEmpleado(empleadoDTO);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<?> crearEmpleado(
+            @Valid @RequestBody EmpleadoCreateDTO empleadoDTO,
+            @RequestHeader("X-Admin-Id") Integer adminId) { // 🔐 Header de autenticación
+        try {
+            EmpleadoResponseDTO response = empleadoService.crearEmpleado(empleadoDTO, adminId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        }
     }
     
     // ✅ OBTENER Empleado por ID
@@ -48,18 +53,29 @@ public class EmpleadoController {
     }
     // ✅ ACTUALIZAR Empleado
     @PutMapping("/{id}")
-    public ResponseEntity<EmpleadoResponseDTO> actualizarEmpleado(
+    public ResponseEntity<?> actualizarEmpleado(
             @PathVariable Integer id,
-            @Valid @RequestBody EmpleadoUpdateDTO empleadoDTO) {
-        EmpleadoResponseDTO response = empleadoService.actualizarEmpleado(id, empleadoDTO);
-        return ResponseEntity.ok(response);
+            @Valid @RequestBody EmpleadoUpdateDTO empleadoDTO,
+            @RequestHeader("X-Admin-Id") Integer adminId) {
+        
+        try {
+            EmpleadoResponseDTO response = empleadoService.actualizarEmpleado(id, empleadoDTO, adminId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        }
     }
     
     // ✅ ELIMINAR Empleado (o desactivar)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarEmpleado(@PathVariable Integer id) {
-        empleadoService.eliminarEmpleado(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> eliminarEmpleado(@PathVariable Integer id,
+                                @RequestHeader("X-Admin-Id") Integer adminId) {
+        try {
+            empleadoService.eliminarEmpleado(id, adminId);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        }
     }
     
     // ✅ BUSCAR Empleados por cargo (opcional)

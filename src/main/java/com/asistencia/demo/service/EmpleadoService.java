@@ -24,7 +24,10 @@ public class EmpleadoService {
     private UsuarioRepository usuarioRepository;
 
     // ========== CREAR EMPLEADO ========== se planea verificar al administrador para que se pueda crear
-    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO) {
+    public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO, Integer adminId) {
+        if (!authService.validarAdministrador(adminId)) {
+            throw new RuntimeException("No tiene permisos para crear empleados");
+        }
         validarUnicidad(empleadoDTO.getCedulaIdentidad(), empleadoDTO.getCorreoInstitucional());
         
         Empleado empleado = convertirCreateDTOAEntidad(empleadoDTO);
@@ -51,7 +54,11 @@ public class EmpleadoService {
     }
 
     // ========== ACTUALIZAR EMPLEADO ==========
-    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO) {
+    public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
+        // 🔐 Validar permisos
+        if (!authService.validarAdministrador(adminId)) {
+            throw new RuntimeException("No tiene permisos para actualizar empleados");
+        }
         // Buscar empleado existente
         Empleado empleado = empleadoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
@@ -66,7 +73,11 @@ public class EmpleadoService {
     }
 
     // ========== ELIMINAR EMPLEADO ==========
-    public void eliminarEmpleado(Integer id) {
+    public void eliminarEmpleado(Integer id, Integer adminId) {
+        // 🔐 Validar permisos
+        if (!authService.validarAdministrador(adminId)) {
+            throw new RuntimeException("No tiene permisos para actualizar empleados");
+        }
         Empleado empleado = empleadoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
         
