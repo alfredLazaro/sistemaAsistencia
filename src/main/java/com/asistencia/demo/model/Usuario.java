@@ -10,13 +10,13 @@ public abstract class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idUsuario;
-    @Column(name = "nombre", length = 30, nullable = false)
+    @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    @Column(name = "apellido", length = 40, nullable = false)
+    @Column(name = "apellido", length = 100, nullable = false)
     private String apellido;
 
-    @Column(name = "cedula_identidad", length = 20, unique = true, nullable = false)
+    @Column(name = "cedula_identidad", length = 15, unique = true, nullable = false)
     private String cedulaIdentidad;
     
     @Column(name = "correo_institucional", length = 100, unique = true, nullable = false)
