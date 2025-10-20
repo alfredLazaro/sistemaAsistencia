@@ -2,14 +2,28 @@ package com.asistencia.demo.dto;
 
 import jakarta.validation.constraints.*;
 import com.asistencia.demo.model.DiaSemana;
-import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonFormat; // ¡IMPORTANTE! Este falta
 import java.time.LocalTime;
 
 public class HorarioRequestDTO {
+    
+    @NotNull(message = "El día de la semana es obligatorio")
     private DiaSemana diaSemana;
+    
+    @NotNull(message = "La hora de entrada es obligatoria")
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaEntrada;
+    
+    @NotNull(message = "La hora de salida es obligatoria")
+    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaSalida;
+    
+    @Min(value = 0, message = "La tolerancia no puede ser negativa")
+    @Max(value = 60, message = "La tolerancia no puede exceder 60 minutos")
     private Integer toleranciaMinutos;
+    
+    @NotNull(message = "El ID del empleado es obligatorio")
+    @Positive(message = "El ID del empleado debe ser positivo")
     private Integer idEmpleado;
     
     // Constructores, getters y setters
