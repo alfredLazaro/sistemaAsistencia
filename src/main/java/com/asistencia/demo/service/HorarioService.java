@@ -44,10 +44,10 @@ public class HorarioService {
         // Verificar si ya existe un horario para ese día (en un futuro calcular que horarios no se solapen para que existan mas en un dia)
         Optional<Horario> horarioExistente = horarioRepository
             .findByEmpleadoAndDiaSemana(empleado, horarioDTO.getDiaSemana());
-        
+        /* 
         if (horarioExistente.isPresent()) {
             throw new RuntimeException("El empleado ya tiene un horario para " + horarioDTO.getDiaSemana());
-        }
+        } */
         
         // Crear nuevo horario
         Horario horario = new Horario();
