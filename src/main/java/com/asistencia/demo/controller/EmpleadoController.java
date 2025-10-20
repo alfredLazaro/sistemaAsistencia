@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
 
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ public class EmpleadoController {
     private EmpleadoService empleadoService;
 
     // ✅ CREAR Empleado
+    @Operation(summary = "Crear un nuevo empleado")
     @PostMapping
     public ResponseEntity<?> crearEmpleado(
             @Valid @RequestBody EmpleadoCreateDTO empleadoDTO,
@@ -35,6 +37,7 @@ public class EmpleadoController {
     }
     
     // ✅ OBTENER Empleado por ID
+    @Operation(summary = "OBTENER Empleado por ID")
     @GetMapping("/{id}")
     public ResponseEntity<EmpleadoResponseDTO> obtenerEmpleado(@PathVariable Integer id) {
         EmpleadoResponseDTO response = empleadoService.obtenerEmpleado(id);
@@ -42,6 +45,7 @@ public class EmpleadoController {
     }
     
     // ✅ LISTAR todos los Empleados
+    @Operation(summary = "LISTAR todos los Empleados")
     @GetMapping
     public ResponseEntity<List<EmpleadoResponseDTO>> listarEmpleados() {
         List<EmpleadoResponseDTO> response = empleadoService.listarEmpleados();
@@ -82,6 +86,7 @@ public class EmpleadoController {
     }
     
     // ✅ BUSCAR Empleados por cargo (opcional)
+    @Operation(summary = "Empleados por cargo")
     @GetMapping("/cargo/{cargo}")
     public ResponseEntity<List<EmpleadoResponseDTO>> buscarPorCargo(@PathVariable String cargo) {
         List<EmpleadoResponseDTO> response = empleadoService.buscarPorCargo(cargo);
