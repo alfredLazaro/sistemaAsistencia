@@ -10,3 +10,5 @@ consejos extra:
 1.por ahora se esta usando la base de datos local debido a que no se encuentran todas las entidades creadas o no estas completas.
     nombre de la base de datos proyecto_asistencia
     contrasena 0000
+
+http://localhost:8081/swagger-ui/index.html
