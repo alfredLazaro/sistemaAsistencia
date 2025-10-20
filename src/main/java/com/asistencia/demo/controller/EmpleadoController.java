@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Hidden;
 
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,7 @@ public class EmpleadoController {
         return ResponseEntity.ok(response);
     }
     // ✅ ACTUALIZAR Empleado
+    @Hidden
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizarEmpleado(
             @PathVariable Integer id,
