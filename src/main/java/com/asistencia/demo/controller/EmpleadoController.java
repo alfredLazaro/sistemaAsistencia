@@ -72,6 +72,19 @@ public class EmpleadoController {
             return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
         }
     }
+    @PutMapping("telef/{id}")
+    public ResponseEntity<?> actualizarTelefEmpleado(
+            @PathVariable Integer id,
+            @Valid @RequestBody EmpleadoUpdateDTO empleadoDTO,
+            @RequestHeader("X-Admin-Id") Integer adminId) {
+        
+        try {
+            EmpleadoResponseDTO response = empleadoService.actualizarEmpleadoTelf(id, empleadoDTO, adminId);
+            return ResponseEntity.ok(response);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        }
+    }
     
     // ✅ ELIMINAR Empleado (o desactivar)
     @DeleteMapping("/{id}")

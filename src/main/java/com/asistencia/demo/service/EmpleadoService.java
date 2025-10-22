@@ -73,6 +73,23 @@ public class EmpleadoService {
         
         return convertirEntidadAResponseDTO(empleadoActualizado);
     }
+    public EmpleadoResponseDTO actualizarEmpleadoTelf(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
+        // 🔐 Validar permisos
+        if (!authService.validarAdministrador(adminId)) {
+            throw new RuntimeException("No tiene permisos para actualizar empleados");
+        }
+        // Buscar empleado existente
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        // Actualizar campos permitidos
+        actualizarTelfEmplead(empleado, empleadoDTO);
+        
+        // Guardar cambios
+        Empleado empleadoActualizado = empleadoRepository.save(empleado);
+        
+        return convertirEntidadAResponseDTO(empleadoActualizado);
+    }
 
     // ========== ELIMINAR EMPLEADO ==========
     public void eliminarEmpleado(Integer id, Integer adminId) {
@@ -161,6 +178,14 @@ public class EmpleadoService {
     }
 
     private void actualizarEntidadDesdeDTO(Empleado empleado, EmpleadoUpdateDTO dto) {
+        // Actualizar solo campos permitidos
+        empleado.setTelefono(dto.getTelefono());
+        empleado.setCargo(dto.getCargo());
+        empleado.setActivo(dto.getActivo());
+        empleado.setUpdateDate(LocalDateTime.now());
+        // 🚫 NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
+    }
+    private void actualizarTelfEmplead(Empleado empleado, EmpleadoUpdateDTO dto) {
         // Actualizar solo campos permitidos
         empleado.setTelefono(dto.getTelefono());
         empleado.setCargo(dto.getCargo());
