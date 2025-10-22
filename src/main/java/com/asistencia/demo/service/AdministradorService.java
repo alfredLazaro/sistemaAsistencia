@@ -123,7 +123,7 @@ public class AdministradorService {
         
         // 🎯 Datos específicos del Administrador
         administrador.setNombreUsuario(dto.getNombreUsuario());
-        administrador.setContrasena(dto.getContrasena()); // 🚨 En producción, hashear aquí
+        administrador.setPassword(dto.getContrasena()); // 🚨 En producción, hashear aquí
         
         return administrador;
     }
@@ -136,7 +136,7 @@ public class AdministradorService {
         
         // 🎯 Contraseña solo si se proporciona (y hashearla)
         if (dto.getContrasena() != null && !dto.getContrasena().trim().isEmpty()) {
-            administrador.setContrasena(dto.getContrasena()); // 🚨 Hashear en producción
+            administrador.setPassword(dto.getContrasena()); // 🚨 Hashear en producción
         }
     }
 

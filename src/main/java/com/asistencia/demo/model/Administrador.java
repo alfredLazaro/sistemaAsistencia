@@ -29,8 +29,8 @@ public class Administrador extends Usuario{
     public String getNombreUsuario() { return nombreUsuario; }
     public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
 
-    public String getContrasena() { return password; }
-    public void setContrasena(String password) { this.password = password; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
     public List<Asistencia> getAsistenciaSupervisadas() { return asistenciaSupervisadas; }
     public void setAsistenciaSupervisadas(List<Asistencia> asistenciaSupervisadas) { this.asistenciaSupervisadas = asistenciaSupervisadas; }

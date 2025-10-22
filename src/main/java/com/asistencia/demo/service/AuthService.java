@@ -32,7 +32,7 @@ public class AuthService {
         if (adminOpt.isPresent()) {
             Administrador admin = adminOpt.get();
             // 🚨 EN PRODUCCIÓN: Usar BCrypt para comparar contraseñas hasheadas
-            if (admin.getContrasena().equals(contrasena)) {
+            if (admin.getPassword().equals(contrasena)) {
                 return Optional.of(admin);
             }
         }
