@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.Operation;
 
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
 @RestController
 @RequestMapping("/api/empleados")
 public class EmpleadoController {
