@@ -23,7 +23,7 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody LoginRequestDTO loginRequest) {
         Optional<Administrador> adminOpt = authService.autenticar(
             loginRequest.getNombreUsuario(), 
-            loginRequest.getContrasena()
+            loginRequest.getpassword()
         );
         
         if (adminOpt.isPresent()) {

@@ -16,7 +16,7 @@ public class AdministradorUpdateDTO {
     private String telefono;
     
     @Size(min = 6, max = 30, message = "La contraseña debe tener entre 6 y 30 caracteres")
-    private String contrasena; // Opcional: solo se actualiza si se envía
+    private String password; // Opcional: solo se actualiza si se envía
     
     // Constructores
     public AdministradorUpdateDTO() {}
@@ -31,6 +31,6 @@ public class AdministradorUpdateDTO {
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     
-    public String getContrasena() { return contrasena; }
-    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+    public String getpassword() { return password; }
+    public void setpassword(String password) { this.password = password; }
 }

@@ -26,13 +26,13 @@ public class AuthService {
         return true;
     }
     
-    public Optional<Administrador> autenticar(String nombreUsuario, String contrasena) {
+    public Optional<Administrador> autenticar(String nombreUsuario, String password) {
         Optional<Administrador> adminOpt = administradorRepository.findByNombreUsuario(nombreUsuario);
         
         if (adminOpt.isPresent()) {
             Administrador admin = adminOpt.get();
             // 🚨 EN PRODUCCIÓN: Usar BCrypt para comparar contraseñas hasheadas
-            if (admin.getPassword().equals(contrasena)) {
+            if (admin.getPassword().equals(password)) {
                 return Optional.of(admin);
             }
         }

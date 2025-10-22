@@ -2,31 +2,31 @@ package com.asistencia.demo.dto.login;
 
 public class LoginRequestDTO {
     private String nombreUsuario;
-    private String contrasena;
+    private String password;
 
     // Constructor vacío (necesario para frameworks como Spring)
     public LoginRequestDTO() {
     }
 
     // Constructor con parámetros (útil para crear instancias rápidamente)
-    public LoginRequestDTO(String nombreUsuario, String contrasena) {
+    public LoginRequestDTO(String nombreUsuario, String password) {
         this.nombreUsuario = nombreUsuario;
-        this.contrasena = contrasena;
+        this.password = password;
     }
     // Getters
     public String getNombreUsuario() {
         return nombreUsuario;
     }
 
-    public String getContrasena() {
-        return contrasena;
+    public String getpassword() {
+        return password;
     }
     // Setters
     public void setNombreUsuario(String nombreUsuario) {
         this.nombreUsuario = nombreUsuario;
     }
 
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
+    public void setpassword(String password) {
+        this.password = password;
     }
 }

@@ -123,7 +123,7 @@ public class AdministradorService {
         
         // 🎯 Datos específicos del Administrador
         administrador.setNombreUsuario(dto.getNombreUsuario());
-        administrador.setPassword(dto.getContrasena()); // 🚨 En producción, hashear aquí
+        administrador.setPassword(dto.getpassword()); // 🚨 En producción, hashear aquí
         
         return administrador;
     }
@@ -134,16 +134,16 @@ public class AdministradorService {
         administrador.setApellido(dto.getApellido());
         administrador.setTelefono(dto.getTelefono());
         
-        // 🎯 Contraseña solo si se proporciona (y hashearla)
-        if (dto.getContrasena() != null && !dto.getContrasena().trim().isEmpty()) {
-            administrador.setPassword(dto.getContrasena()); // 🚨 Hashear en producción
+        //  Contraseña solo si se proporciona (y hashearla)
+        if (dto.getpassword() != null && !dto.getpassword().trim().isEmpty()) {
+            administrador.setPassword(dto.getpassword()); // 🚨 Hashear en producción
         }
     }
 
     private AdministradorResponseDTO convertirEntidadAResponseDTO(Administrador administrador) {
         AdministradorResponseDTO responseDTO = new AdministradorResponseDTO();
         
-        // 🎯 Datos del Usuario
+        //  Datos del Usuario
         responseDTO.setIdUsuario(administrador.getIdUsuario());
         responseDTO.setNombre(administrador.getNombre());
         responseDTO.setApellido(administrador.getApellido());
@@ -152,7 +152,7 @@ public class AdministradorService {
         responseDTO.setTelefono(administrador.getTelefono());
         responseDTO.setCreationDate(administrador.getCreationDate());
         
-        // 🎯 Datos específicos del Administrador
+        //  Datos específicos del Administrador
         responseDTO.setNombreUsuario(administrador.getNombreUsuario());
         
         // 🚫 NO incluimos la contraseña por seguridad

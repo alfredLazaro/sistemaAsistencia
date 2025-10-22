@@ -31,21 +31,21 @@ public class AdministradorCreateDTO {
     
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, max = 30, message = "La contraseña debe tener entre 6 y 30 caracteres")
-    private String contrasena;
+    private String password;
     
     // Constructores
     public AdministradorCreateDTO() {}
     
     public AdministradorCreateDTO(String nombre, String apellido, String cedulaIdentidad, 
                                  String correoInstitucional, String telefono, 
-                                 String nombreUsuario, String contrasena) {
+                                 String nombreUsuario, String password) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.cedulaIdentidad = cedulaIdentidad;
         this.correoInstitucional = correoInstitucional;
         this.telefono = telefono;
         this.nombreUsuario = nombreUsuario;
-        this.contrasena = contrasena;
+        this.password = password;
     }
     
     // Getters y Setters
@@ -67,6 +67,6 @@ public class AdministradorCreateDTO {
     public String getNombreUsuario() { return nombreUsuario; }
     public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
     
-    public String getContrasena() { return contrasena; }
-    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+    public String getpassword() { return password; }
+    public void setpassword(String password) { this.password = password; }
 }
