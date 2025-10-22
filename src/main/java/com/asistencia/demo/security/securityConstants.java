@@ -1,0 +1,6 @@
+package com.asistencia.demo.security;
+
+public class SecurityConstants {
+    private final String SECRET_KEY = "06309b5af579fea80eaa18159dc596a843c49acd1ef88f2af62149a5bbc106ff234137637ef2eb815c59f184cd21a261c346e9aa03a3450cc5cd6548dba7433c73ea2be615e2d87d4f0bbdc783c1e6c9460fb7341faa084a509151116646647aff02b0b3fac47180c359d92f10cae9129d71be6af945cd4abd2dac646a89066b";
+    public static final long JWT_EXPIRATION = 86400000;
+}

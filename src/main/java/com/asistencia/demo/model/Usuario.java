@@ -24,6 +24,9 @@ public abstract class Usuario {
     
     @Column(name = "nro_celular", length = 15)
     private String telefono;
+
+    @Enumerated(EnumType.STRING)
+    private Rol rol;
     
     @Column(name = "creation_date")
     private LocalDateTime creationDate;
@@ -34,12 +37,13 @@ public abstract class Usuario {
     public Usuario(){
 
     }
-    public Usuario(String nombre, String apellido,String cedulaIdentidad, String correoInstitucional, String telefono) {
+    public Usuario(String nombre, String apellido,String cedulaIdentidad, String correoInstitucional, String telefono, Rol rol) {
         this.nombre = nombre;
         this.apellido = apellido;
         this.cedulaIdentidad = cedulaIdentidad;
         this.correoInstitucional = correoInstitucional;
         this.telefono = telefono;
+        this.rol = rol;
         this.creationDate = LocalDateTime.now();
     }
     public Integer getIdUsuario() { return idUsuario; }

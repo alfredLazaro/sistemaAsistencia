@@ -21,7 +21,7 @@ public class Administrador extends Usuario{
     public Administrador(){}
     
     public Administrador(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono, String nombreUsuario, String contrasena) {
-        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono);
+        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono, Rol.ROLE_ADMIN);
         this.nombreUsuario = nombreUsuario;
         this.contrasena = contrasena;
     }
