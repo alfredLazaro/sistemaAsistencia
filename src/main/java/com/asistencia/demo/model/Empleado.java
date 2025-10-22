@@ -25,7 +25,7 @@ public class Empleado extends Usuario{
     public Empleado(){}
 
     public Empleado(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono, String cargo) {
-        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono);
+        super(nombre, apellido, cedulaIdentidad, correoInstitucional, telefono,Rol.ROLE_EMPLEADO);
         this.cargo = cargo;
     }
 
