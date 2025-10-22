@@ -4,12 +4,15 @@ import com.asistencia.demo.dto.AdministradorCreateDTO;
 import com.asistencia.demo.dto.AdministradorResponseDTO;
 import com.asistencia.demo.dto.AdministradorUpdateDTO;
 import com.asistencia.demo.model.Administrador;
+import com.asistencia.demo.model.Rol;
 import com.asistencia.demo.repository.AdministradorRepository;
 import com.asistencia.demo.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,18 +20,25 @@ import java.util.stream.Collectors;
 @Transactional
 public class AdministradorService {
 
-    @Autowired
     private AdministradorRepository administradorRepository;
     
-    @Autowired
     private UsuarioRepository usuarioRepository;
 
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    public AdministradorService(AdministradorRepository administradorRepository,
+                              UsuarioRepository usuarioRepository,
+                              PasswordEncoder passwordEncoder) {
+        this.administradorRepository = administradorRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
     // 🆕 CREAR Administrador
-    public AdministradorResponseDTO crearAdministrador(AdministradorCreateDTO adminDTO) {
-        // 🔍 PASO 1: Validar unicidad de datos
+    public AdministradorResponseDTO registrarAdministrador(AdministradorCreateDTO adminDTO) {
         validarUnicidad(adminDTO.getCedulaIdentidad(), adminDTO.getCorreoInstitucional(), adminDTO.getNombreUsuario());
         
-        // 🏗️ PASO 2: Convertir DTO a Entidad
         Administrador administrador = convertirCreateDTOAEntidad(adminDTO);
         
         // 💾 PASO 3: Guardar en base de datos
@@ -120,11 +130,12 @@ public class AdministradorService {
         administrador.setCedulaIdentidad(dto.getCedulaIdentidad());
         administrador.setCorreoInstitucional(dto.getCorreoInstitucional());
         administrador.setTelefono(dto.getTelefono());
-        
+        administrador.setRol(Rol.ROLE_ADMIN);
+        administrador.setCreationDate(LocalDateTime.now());
+        administrador.setUpdateDate(LocalDateTime.now());
         // 🎯 Datos específicos del Administrador
         administrador.setNombreUsuario(dto.getNombreUsuario());
-        administrador.setPassword(dto.getpassword()); // 🚨 En producción, hashear aquí
-        
+        administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada  
         return administrador;
     }
 
@@ -136,7 +147,7 @@ public class AdministradorService {
         
         //  Contraseña solo si se proporciona (y hashearla)
         if (dto.getpassword() != null && !dto.getpassword().trim().isEmpty()) {
-            administrador.setPassword(dto.getpassword()); // 🚨 Hashear en producción
+            administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada
         }
     }
 
@@ -158,5 +169,15 @@ public class AdministradorService {
         // 🚫 NO incluimos la contraseña por seguridad
         
         return responseDTO;
+    }
+    public boolean existePorNombreUsuario(String nombreUsuario) {
+        return administradorRepository.findByNombreUsuario(nombreUsuario).isPresent();
+    }
+     public boolean existePorCorreo(String correo) {
+        return usuarioRepository.existsByCorreoInstitucional(correo);
+    }
+     public Administrador obtenerEntidadPorNombreUsuario(String nombreUsuario) {
+        return administradorRepository.findByNombreUsuario(nombreUsuario)
+            .orElseThrow(() -> new RuntimeException("Administrador no encontrado con usuario: " + nombreUsuario));
     }
 }

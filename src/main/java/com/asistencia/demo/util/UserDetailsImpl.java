@@ -1,5 +1,6 @@
 package com.asistencia.demo.util;
 
+import com.asistencia.demo.model.Administrador;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,26 +14,33 @@ public class UserDetailsImpl implements UserDetails {
     private Integer idUsuario;
     private String username;
     private String email;
+    private String nombre;
+    private String apellido;
     @JsonIgnore
     private String password;
     private Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Integer idUsuario, String username, String email, String password,
+    public UserDetailsImpl(Integer idUsuario, String username, String email, 
+                          String nombre, String apellido, String password,
                           Collection<? extends GrantedAuthority> authorities) {
         this.idUsuario = idUsuario;
         this.username = username;
         this.email = email;
+        this.nombre = nombre;
+        this.apellido = apellido;
         this.password = password;
         this.authorities = authorities;
     }
 
-    public static UserDetailsImpl build(com.asistencia.demo.model.Administrador administrador) {
-        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + administrador.getRol().name());
+    public static UserDetailsImpl build(Administrador administrador) {
+        GrantedAuthority authority = new SimpleGrantedAuthority(administrador.getRol().name());
 
         return new UserDetailsImpl(
                 administrador.getIdUsuario(),
                 administrador.getNombreUsuario(),
                 administrador.getCorreoInstitucional(),
+                administrador.getNombre(),
+                administrador.getApellido(),
                 administrador.getPassword(),
                 Collections.singletonList(authority));
     }
@@ -44,6 +52,8 @@ public class UserDetailsImpl implements UserDetails {
 
     public Integer getIdUsuario() { return idUsuario; }
     public String getEmail() { return email; }
+    public String getNombre() { return nombre; }
+    public String getApellido() { return apellido; }
 
     @Override
     public String getPassword() { return password; }

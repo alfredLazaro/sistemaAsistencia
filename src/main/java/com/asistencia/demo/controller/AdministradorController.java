@@ -21,7 +21,7 @@ public class AdministradorController {
     @PostMapping
     public ResponseEntity<AdministradorResponseDTO> crearAdministrador(
             @Valid @RequestBody AdministradorCreateDTO administradorDTO) {
-        AdministradorResponseDTO response = administradorService.crearAdministrador(administradorDTO);
+        AdministradorResponseDTO response = administradorService.registrarAdministrador(administradorDTO);
         return ResponseEntity.ok(response);
     }
 
