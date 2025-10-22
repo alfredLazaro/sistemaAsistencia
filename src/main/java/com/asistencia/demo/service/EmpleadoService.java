@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -150,22 +151,21 @@ public class EmpleadoService {
         empleado.setCedulaIdentidad(dto.getCedulaIdentidad());
         empleado.setCorreoInstitucional(dto.getCorreoInstitucional());
         empleado.setTelefono(dto.getTelefono());
-        
         // Datos específicos del Empleado
         empleado.setCargo(dto.getCargo());
         empleado.setActivo(true);
+        empleado.setCreationDate(LocalDateTime.now());
+        empleado.setUpdateDate(LocalDateTime.now());
         
         return empleado;
     }
 
     private void actualizarEntidadDesdeDTO(Empleado empleado, EmpleadoUpdateDTO dto) {
         // Actualizar solo campos permitidos
-        empleado.setNombre(dto.getNombre());
-        empleado.setApellido(dto.getApellido());
         empleado.setTelefono(dto.getTelefono());
         empleado.setCargo(dto.getCargo());
         empleado.setActivo(dto.getActivo());
-        
+        empleado.setUpdateDate(LocalDateTime.now());
         // 🚫 NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
     }
 
