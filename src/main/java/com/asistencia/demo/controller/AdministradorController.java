@@ -1,8 +1,8 @@
 package com.asistencia.demo.controller;
 
-import com.asistencia.demo.dto.AdministradorCreateDTO;
-import com.asistencia.demo.dto.AdministradorResponseDTO;
-import com.asistencia.demo.dto.AdministradorUpdateDTO;
+import com.asistencia.demo.dto.administrador.AdministradorCreateDTO;
+import com.asistencia.demo.dto.administrador.AdministradorResponseDTO;
+import com.asistencia.demo.dto.administrador.AdministradorUpdateDTO;
 import com.asistencia.demo.service.AdministradorService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

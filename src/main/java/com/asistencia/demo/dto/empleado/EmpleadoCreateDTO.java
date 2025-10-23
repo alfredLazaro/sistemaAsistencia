@@ -1,7 +1,6 @@
-package com.asistencia.demo.dto;
+package com.asistencia.demo.dto.empleado;
 
 import jakarta.validation.constraints.*;
-import java.time.LocalDateTime;
 
 public class EmpleadoCreateDTO {
     

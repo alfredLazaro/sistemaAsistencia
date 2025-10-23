@@ -1,8 +1,8 @@
-package com.asistencia.demo.dto;
+package com.asistencia.demo.dto.empleado;
 
 import jakarta.validation.constraints.*;
 
-public class AdministradorUpdateDTO {
+public class EmpleadoUpdateDTO {
     
     @NotBlank(message = "El nombre es obligatorio")
     @Size(min = 2, max = 30, message = "El nombre debe tener entre 2 y 30 caracteres")
@@ -15,11 +15,15 @@ public class AdministradorUpdateDTO {
     @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
     private String telefono;
     
-    @Size(min = 6, max = 30, message = "La contraseña debe tener entre 6 y 30 caracteres")
-    private String password; // Opcional: solo se actualiza si se envía
+    @NotBlank(message = "El cargo es obligatorio")
+    @Size(min = 2, max = 100, message = "El cargo debe tener entre 2 y 100 caracteres")
+    private String cargo;
+    
+    @NotNull(message = "El estado activo es obligatorio")
+    private Boolean activo;
     
     // Constructores
-    public AdministradorUpdateDTO() {}
+    public EmpleadoUpdateDTO() {}
     
     // Getters y Setters
     public String getNombre() { return nombre; }
@@ -31,6 +35,9 @@ public class AdministradorUpdateDTO {
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     
-    public String getpassword() { return password; }
-    public void setpassword(String password) { this.password = password; }
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
+    
+    public Boolean getActivo() { return activo; }
+    public void setActivo(Boolean activo) { this.activo = activo; }
 }

@@ -1,4 +1,4 @@
-package com.asistencia.demo.dto;
+package com.asistencia.demo.dto.administrador;
 
 import jakarta.validation.constraints.*;
 

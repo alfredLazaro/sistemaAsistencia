@@ -1,4 +1,4 @@
-package com.asistencia.demo.dto;
+package com.asistencia.demo.dto.horario;
 
 import jakarta.validation.constraints.*;
 import com.asistencia.demo.model.DiaSemana;

@@ -1,9 +1,7 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.List;
 @Entity
 @Table(name = "horario")
 public class Horario {

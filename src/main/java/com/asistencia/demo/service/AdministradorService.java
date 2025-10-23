@@ -1,8 +1,8 @@
 package com.asistencia.demo.service;
 
-import com.asistencia.demo.dto.AdministradorCreateDTO;
-import com.asistencia.demo.dto.AdministradorResponseDTO;
-import com.asistencia.demo.dto.AdministradorUpdateDTO;
+import com.asistencia.demo.dto.administrador.AdministradorCreateDTO;
+import com.asistencia.demo.dto.administrador.AdministradorResponseDTO;
+import com.asistencia.demo.dto.administrador.AdministradorUpdateDTO;
 import com.asistencia.demo.model.Administrador;
 import com.asistencia.demo.model.Rol;
 import com.asistencia.demo.repository.AdministradorRepository;

@@ -1,7 +1,7 @@
 package com.asistencia.demo.service;
 
-import com.asistencia.demo.dto.HorarioRequestDTO;
-import com.asistencia.demo.dto.HorarioResponseDTO;
+import com.asistencia.demo.dto.horario.HorarioRequestDTO;
+import com.asistencia.demo.dto.horario.HorarioResponseDTO;
 import com.asistencia.demo.model.Horario;
 import com.asistencia.demo.model.Administrador; 
 import com.asistencia.demo.model.Empleado;    

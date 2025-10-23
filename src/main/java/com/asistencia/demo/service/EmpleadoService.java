@@ -1,8 +1,8 @@
 package com.asistencia.demo.service;
 
-import com.asistencia.demo.dto.EmpleadoCreateDTO;
-import com.asistencia.demo.dto.EmpleadoResponseDTO;
-import com.asistencia.demo.dto.EmpleadoUpdateDTO;
+import com.asistencia.demo.dto.empleado.EmpleadoCreateDTO;
+import com.asistencia.demo.dto.empleado.EmpleadoResponseDTO;
+import com.asistencia.demo.dto.empleado.EmpleadoUpdateDTO;
 import com.asistencia.demo.model.Empleado;
 import com.asistencia.demo.repository.EmpleadoRepository;
 import com.asistencia.demo.repository.UsuarioRepository;

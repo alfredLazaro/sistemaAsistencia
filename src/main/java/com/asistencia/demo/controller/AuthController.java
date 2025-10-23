@@ -2,8 +2,8 @@ package com.asistencia.demo.controller;
 
 import com.asistencia.demo.dto.login.LoginRequestDTO;
 import com.asistencia.demo.dto.JwtResponseDTO;
-import com.asistencia.demo.dto.AdministradorCreateDTO;
-import com.asistencia.demo.dto.AdministradorResponseDTO;
+import com.asistencia.demo.dto.administrador.AdministradorCreateDTO;
+import com.asistencia.demo.dto.administrador.AdministradorResponseDTO;
 import com.asistencia.demo.service.AdministradorService;
 import com.asistencia.demo.util.JwtUtils;
 import com.asistencia.demo.util.UserDetailsImpl;
