@@ -5,7 +5,6 @@ import com.asistencia.demo.dto.horario.HorarioResponseDTO;
 import com.asistencia.demo.model.Horario;
 import com.asistencia.demo.model.Administrador; 
 import com.asistencia.demo.model.Empleado;    
-import com.asistencia.demo.model.DiaSemana;   
 import com.asistencia.demo.repository.HorarioRepository;
 import com.asistencia.demo.repository.EmpleadoRepository;
 import com.asistencia.demo.repository.AdministradorRepository;
