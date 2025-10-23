@@ -4,11 +4,25 @@ import jakarta.validation.constraints.*;
 import com.asistencia.demo.model.DiaSemana;
 import java.time.LocalTime;
 public class HorarioResponseDTO {
+    @NotNull(message = "El ID del horario no puede ser nulo")
     private Integer idHorario;
+
+    @NotNull(message = "El día de la semana es obligatorio")
     private DiaSemana diaSemana;
+
+    @NotNull(message = "La hora de entrada es obligatoria")
     private LocalTime horaEntrada;
+
+    @NotNull(message = "La hora de salida es obligatoria")
     private LocalTime horaSalida;
+
+    @NotNull(message = "La tolerancia en minutos es obligatoria")
+    @Min(value = 0, message = "La tolerancia no puede ser negativa")
+    @Max(value = 120, message = "La tolerancia no puede exceder 120 minutos")
     private Integer toleranciaMinutos;
+
+    @NotBlank(message = "El nombre del empleado no puede estar vacío")
+    @Size(max = 100, message = "El nombre del empleado no puede exceder 100 caracteres")
     private String nombreEmpleado;
     
     // Constructores, getters y setters

@@ -19,7 +19,7 @@ public class HorarioController {
     
     // Crear nuevo horario
     @PostMapping
-    public ResponseEntity<HorarioResponseDTO> crearHorario(
+    public ResponseEntity<HorarioResponseDTO> crearHorario( @Valid
             @RequestBody HorarioRequestDTO horarioDTO,
             @RequestHeader("id-administrador") Integer idAdministrador) {
         
