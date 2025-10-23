@@ -31,6 +31,6 @@ public class AdministradorUpdateDTO {
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
     
-    public String getpassword() { return password; }
-    public void setpassword(String password) { this.password = password; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 }

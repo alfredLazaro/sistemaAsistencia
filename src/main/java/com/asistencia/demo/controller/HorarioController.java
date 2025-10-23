@@ -23,7 +23,7 @@ public class HorarioController {
     @PostMapping
     public ResponseEntity<HorarioResponseDTO> crearHorario( @Valid
             @RequestBody HorarioRequestDTO horarioDTO,
-            @RequestHeader("id-administrador") Integer idAdministrador) {
+            @RequestHeader("X-Admin-Id") Integer idAdministrador) {
         
         HorarioResponseDTO response = horarioService.crearHorario(horarioDTO, idAdministrador);
         return ResponseEntity.ok(response);
@@ -34,7 +34,7 @@ public class HorarioController {
     public ResponseEntity<HorarioResponseDTO> actualizarHorario(
             @PathVariable Integer idHorario,
             @Valid @RequestBody HorarioRequestDTO horarioDTO,
-            @RequestHeader("id-administrador") Integer idAdministrador) {
+            @RequestHeader("X-Admin-Id") Integer idAdministrador) {
         
         HorarioResponseDTO response = horarioService.actualizarHorario(idHorario, horarioDTO, idAdministrador);
         return ResponseEntity.ok(response);
@@ -45,7 +45,7 @@ public class HorarioController {
     @DeleteMapping("/{idHorario}")
     public ResponseEntity<?> eliminarHorario(
             @PathVariable Integer idHorario,
-            @RequestHeader("id-administrador") Integer idAdministrador) {
+            @RequestHeader("X-Admin-Id") Integer idAdministrador) {
         
         horarioService.eliminarHorario(idHorario, idAdministrador);
         return ResponseEntity.ok().build();

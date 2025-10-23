@@ -67,6 +67,6 @@ public class AdministradorCreateDTO {
     public String getNombreUsuario() { return nombreUsuario; }
     public void setNombreUsuario(String nombreUsuario) { this.nombreUsuario = nombreUsuario; }
     
-    public String getpassword() { return password; }
-    public void setpassword(String password) { this.password = password; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 }

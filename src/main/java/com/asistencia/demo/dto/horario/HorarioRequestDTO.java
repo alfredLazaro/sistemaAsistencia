@@ -15,12 +15,10 @@ public class HorarioRequestDTO {
     
     @NotNull(message = "La hora de entrada es obligatoria")
     @Schema(example = "08:00")
-    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaEntrada;
     
     @NotNull(message = "La hora de salida es obligatoria")
     @Schema(example = "17:00")
-    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaSalida;
     
     @Min(value = 0, message = "La tolerancia no puede ser negativa")

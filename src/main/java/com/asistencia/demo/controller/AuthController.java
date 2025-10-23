@@ -42,7 +42,7 @@ public class AuthController {
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                     loginRequest.getNombreUsuario(),
-                    loginRequest.getpassword()
+                    loginRequest.getPassword()
                 )
             );
 

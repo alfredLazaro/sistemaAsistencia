@@ -1,6 +1,7 @@
 package com.asistencia.demo.dto.login;
 
 public class LoginRequestDTO {
+
     private String nombreUsuario;
     private String password;
 
@@ -18,7 +19,7 @@ public class LoginRequestDTO {
         return nombreUsuario;
     }
 
-    public String getpassword() {
+    public String getPassword() {
         return password;
     }
     // Setters
@@ -26,7 +27,7 @@ public class LoginRequestDTO {
         this.nombreUsuario = nombreUsuario;
     }
 
-    public void setpassword(String password) {
+    public void setPassword(String password) {
         this.password = password;
     }
 }

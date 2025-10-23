@@ -133,7 +133,7 @@ public class AdministradorService {
         administrador.setUpdateDate(LocalDateTime.now());
         // Datos específicos del Administrador
         administrador.setNombreUsuario(dto.getNombreUsuario());
-        administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada  
+        administrador.setPassword(passwordEncoder.encode(dto.getPassword())); //contra codificada  
         return administrador;
     }
 
@@ -144,8 +144,8 @@ public class AdministradorService {
         administrador.setTelefono(dto.getTelefono());
         
         // Contraseña solo si se proporciona (y hashearla)
-        if (dto.getpassword() != null && !dto.getpassword().trim().isEmpty()) {
-            administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada
+        if (dto.getPassword() != null && !dto.getPassword().trim().isEmpty()) {
+            administrador.setPassword(passwordEncoder.encode(dto.getPassword())); //contra codificada
         }
     }
 
