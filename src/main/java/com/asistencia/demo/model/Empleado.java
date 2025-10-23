@@ -15,11 +15,11 @@ public class Empleado extends Usuario{
     private boolean activo = true;
 
     //relacion uno a muchos: cada empleado tiene un horario asignado
-    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL,fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Horario> horarios;
 
     //relacion uno a muchos: un empleado tiene muchas asistencia
-    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Asistencia> asistencias;
 
     public Empleado(){}

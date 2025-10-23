@@ -12,3 +12,8 @@ consejos extra:
     contrasena 0000
 
 http://localhost:8081/swagger-ui/index.html
+
+para actualizar las dependencias se puede hacer una de las siguiente operaciones
+1= ./gradlew build
+o si no funciona
+2= ./gradlew clean build --refresh-dependencies

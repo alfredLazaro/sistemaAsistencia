@@ -60,17 +60,18 @@ public class EmpleadoController {
     @Hidden
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizarEmpleado(
-            @PathVariable Integer id,
-            @Valid @RequestBody EmpleadoUpdateDTO empleadoDTO,
-            @RequestHeader("X-Admin-Id") Integer adminId) {
-        
-        try {
-            EmpleadoResponseDTO response = empleadoService.actualizarEmpleado(id, empleadoDTO, adminId);
-            return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+        @PathVariable Integer id,
+        @Valid @RequestBody EmpleadoUpdateDTO empleadoDTO,
+        @RequestHeader("X-Admin-Id") Integer adminId) {
+            
+            try {
+                EmpleadoResponseDTO response = empleadoService.actualizarEmpleado(id, empleadoDTO, adminId);
+                return ResponseEntity.ok(response);
+            } catch (RuntimeException e) {
+                return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
+            }
         }
-    }
+    @Operation(summary = "LISTAR todos los Empleados", description="te permite cambiar el estado de los campos telefono,cargo y si esta activo")
     @PutMapping("telef/{id}")
     public ResponseEntity<?> actualizarTelefEmpleado(
             @PathVariable Integer id,
