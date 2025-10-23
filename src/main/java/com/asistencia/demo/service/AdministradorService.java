@@ -35,20 +35,18 @@ public class AdministradorService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // 🆕 CREAR Administrador
+    // CREAR Administrador
     public AdministradorResponseDTO registrarAdministrador(AdministradorCreateDTO adminDTO) {
         validarUnicidad(adminDTO.getCedulaIdentidad(), adminDTO.getCorreoInstitucional(), adminDTO.getNombreUsuario());
         
         Administrador administrador = convertirCreateDTOAEntidad(adminDTO);
         
-        // 💾 PASO 3: Guardar en base de datos
         Administrador administradorGuardado = administradorRepository.save(administrador);
         
-        // 📤 PASO 4: Convertir a DTO de respuesta
         return convertirEntidadAResponseDTO(administradorGuardado);
     }
 
-    // 📖 OBTENER Administrador por ID
+    // OBTENER Administrador por ID
     public AdministradorResponseDTO obtenerAdministrador(Integer id) {
         Administrador administrador = administradorRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
@@ -56,7 +54,7 @@ public class AdministradorService {
         return convertirEntidadAResponseDTO(administrador);
     }
 
-    // 📋 LISTAR todos los Administradores
+    // LISTAR todos los Administradores
     public List<AdministradorResponseDTO> listarAdministradores() {
         List<Administrador> administradores = administradorRepository.findAll();
         
@@ -65,23 +63,23 @@ public class AdministradorService {
             .collect(Collectors.toList());
     }
 
-    // ✏️ ACTUALIZAR Administrador
+    // ACTUALIZAR Administrador
     public AdministradorResponseDTO actualizarAdministrador(Integer id, AdministradorUpdateDTO adminDTO) {
-        // 🔍 PASO 1: Buscar administrador existente
+        // PASO 1: Buscar administrador existente
         Administrador administrador = administradorRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
         
-        // 🏗️ PASO 2: Actualizar campos permitidos
+        // PASO 2: Actualizar campos permitidos
         actualizarEntidadDesdeDTO(administrador, adminDTO);
         
-        // 💾 PASO 3: Guardar cambios
+        // PASO 3: Guardar cambios
         Administrador administradorActualizado = administradorRepository.save(administrador);
         
-        // 📤 PASO 4: Convertir a DTO de respuesta
+        // PASO 4: Convertir a DTO de respuesta
         return convertirEntidadAResponseDTO(administradorActualizado);
     }
 
-    // 🗑️ ELIMINAR Administrador (soft delete)
+    // ELIMINAR Administrador (soft delete)
     public void desactivarAdministrador(Integer id) {
         Administrador administrador = administradorRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Administrador no encontrado con ID: " + id));
@@ -94,7 +92,7 @@ public class AdministradorService {
         administradorRepository.delete(administrador);
     }
 
-    // 🔐 OBTENER Administrador por nombre de usuario (para login)
+    // OBTENER Administrador por nombre de usuario (para login)
     public AdministradorResponseDTO obtenerPorNombreUsuario(String nombreUsuario) {
         Administrador administrador = administradorRepository.findByNombreUsuario(nombreUsuario)
             .orElseThrow(() -> new RuntimeException("Administrador no encontrado con usuario: " + nombreUsuario));
@@ -124,7 +122,7 @@ public class AdministradorService {
     private Administrador convertirCreateDTOAEntidad(AdministradorCreateDTO dto) {
         Administrador administrador = new Administrador();
         
-        // 🎯 Datos del Usuario (clase padre)
+        // Datos del Usuario (clase padre)
         administrador.setNombre(dto.getNombre());
         administrador.setApellido(dto.getApellido());
         administrador.setCedulaIdentidad(dto.getCedulaIdentidad());
@@ -133,19 +131,19 @@ public class AdministradorService {
         administrador.setRol(Rol.ROLE_ADMIN);
         administrador.setCreationDate(LocalDateTime.now());
         administrador.setUpdateDate(LocalDateTime.now());
-        // 🎯 Datos específicos del Administrador
+        // Datos específicos del Administrador
         administrador.setNombreUsuario(dto.getNombreUsuario());
         administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada  
         return administrador;
     }
 
     private void actualizarEntidadDesdeDTO(Administrador administrador, AdministradorUpdateDTO dto) {
-        // 🎯 Actualizar solo campos permitidos
+        // Actualizar solo campos permitidos
         administrador.setNombre(dto.getNombre());
         administrador.setApellido(dto.getApellido());
         administrador.setTelefono(dto.getTelefono());
         
-        //  Contraseña solo si se proporciona (y hashearla)
+        // Contraseña solo si se proporciona (y hashearla)
         if (dto.getpassword() != null && !dto.getpassword().trim().isEmpty()) {
             administrador.setPassword(passwordEncoder.encode(dto.getpassword())); //contra codificada
         }
@@ -166,7 +164,7 @@ public class AdministradorService {
         //  Datos específicos del Administrador
         responseDTO.setNombreUsuario(administrador.getNombreUsuario());
         
-        // 🚫 NO incluimos la contraseña por seguridad
+        // NO incluimos la contraseña por seguridad
         
         return responseDTO;
     }

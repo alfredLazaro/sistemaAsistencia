@@ -57,7 +57,7 @@ public class EmpleadoService {
 
     // ========== ACTUALIZAR EMPLEADO ==========
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
-        // 🔐 Validar permisos
+        // Validar permisos
         if (!authService.validarAdministrador(adminId)) {
             throw new RuntimeException("No tiene permisos para actualizar empleados");
         }
@@ -74,7 +74,7 @@ public class EmpleadoService {
         return convertirEntidadAResponseDTO(empleadoActualizado);
     }
     public EmpleadoResponseDTO actualizarEmpleadoTelf(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
-        // 🔐 Validar permisos
+        // Validar permisos
         if (!authService.validarAdministrador(adminId)) {
             throw new RuntimeException("No tiene permisos para actualizar empleados");
         }
@@ -93,17 +93,17 @@ public class EmpleadoService {
 
     // ========== ELIMINAR EMPLEADO ==========
     public void eliminarEmpleado(Integer id, Integer adminId) {
-        // 🔐 Validar permisos
+        // Validar permisos
         if (!authService.validarAdministrador(adminId)) {
             throw new RuntimeException("No tiene permisos para actualizar empleados");
         }
         Empleado empleado = empleadoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
         
-        // ❌ ELIMINACIÓN PERMANENTE
+        // ELIMINACIÓN PERMANENTE
         // empleadoRepository.delete(empleado);
         
-        // ✅ RECOMENDADO: DESACTIVAR (soft delete)
+        // RECOMENDADO: DESACTIVAR (soft delete)
         empleado.setActivo(false);
         empleadoRepository.save(empleado);
     }
@@ -183,7 +183,7 @@ public class EmpleadoService {
         empleado.setCargo(dto.getCargo());
         empleado.setActivo(dto.getActivo());
         empleado.setUpdateDate(LocalDateTime.now());
-        // 🚫 NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
+        // NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
     }
     private void actualizarTelfEmplead(Empleado empleado, EmpleadoUpdateDTO dto) {
         // Actualizar solo campos permitidos
@@ -191,7 +191,7 @@ public class EmpleadoService {
         empleado.setCargo(dto.getCargo());
         empleado.setActivo(dto.getActivo());
         empleado.setUpdateDate(LocalDateTime.now());
-        // 🚫 NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
+        // NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
     }
 
     private EmpleadoResponseDTO convertirEntidadAResponseDTO(Empleado empleado) {
