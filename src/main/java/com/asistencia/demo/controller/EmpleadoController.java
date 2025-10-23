@@ -17,11 +17,11 @@ import java.util.Map;
 @RequestMapping("/api/empleados")
 public class EmpleadoController {
     
-    // ✅ INYECTAR EL SERVICE
+    //  INYECTAR EL SERVICE
     @Autowired
     private EmpleadoService empleadoService;
 
-    // ✅ CREAR Empleado
+    //  CREAR Empleado
     @Operation(summary = "Crear un nuevo empleado")
     @PostMapping
     public ResponseEntity<?> crearEmpleado(
@@ -35,7 +35,7 @@ public class EmpleadoController {
         }
     }
     
-    // ✅ OBTENER Empleado por ID
+    //  OBTENER Empleado por ID
     @Operation(summary = "OBTENER Empleado por ID")
     @GetMapping("/{id}")
     public ResponseEntity<EmpleadoResponseDTO> obtenerEmpleado(@PathVariable Integer id) {

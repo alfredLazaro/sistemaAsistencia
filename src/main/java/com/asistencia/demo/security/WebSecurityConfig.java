@@ -12,7 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
+import org.springframework.http.HttpMethod;
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig {
@@ -43,9 +43,37 @@ public class WebSecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Sin estado para JWT
             )
-            .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/auth/**").permitAll() // Endpoints públicos
-                .requestMatchers("/api/admin/**").hasRole("ADMIN") // Solo admin
+            .authorizeHttpRequests(auth -> auth
+                // Swagger/OpenAPI docs
+                .requestMatchers(
+                    "/swagger-ui.html",
+                    "/swagger-ui/**",
+                    "/v3/api-docs/**",
+                    "/v2/api-docs",
+                    "/webjars/**",
+                    "/swagger-resources/**"
+                ).permitAll()
+
+                // Permitir acceso público solo a métodos GET
+                .requestMatchers(HttpMethod.GET, "/api/empleados/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/supervisor/horarios/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/administradores/**").permitAll()
+
+                // Restringir POST, PUT, DELETE a ADMIN
+                .requestMatchers(HttpMethod.POST, "/api/empleados/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/empleados/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/empleados/**").hasRole("ADMIN")
+
+                .requestMatchers(HttpMethod.POST, "/api/supervisor/horarios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/supervisor/horarios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/supervisor/horarios/**").hasRole("ADMIN")
+
+                .requestMatchers(HttpMethod.POST, "/api/administradores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/administradores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/administradores/**").hasRole("ADMIN")
+
+                // Ruta de autenticación pública
+                .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().authenticated() // El resto requiere autenticación
             );
 
