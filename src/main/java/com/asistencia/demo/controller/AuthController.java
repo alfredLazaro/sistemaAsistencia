@@ -7,6 +7,8 @@ import com.asistencia.demo.dto.administrador.AdministradorResponseDTO;
 import com.asistencia.demo.service.AdministradorService;
 import com.asistencia.demo.util.JwtUtils;
 import com.asistencia.demo.util.UserDetailsImpl;
+
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +49,6 @@ public class AuthController {
             );
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            
             // Generar JWT
             String jwt = jwtUtils.generateJwtToken(authentication);
             
@@ -78,7 +79,7 @@ public class AuthController {
     @PostMapping("/registro-admin")
     public ResponseEntity<?> registrarAdministrador(@Valid @RequestBody AdministradorCreateDTO adminDTO) {
         try {
-            // ✅ Usar tu servicio existente que ya tiene todas las validaciones
+            //Usar tu servicio existente que ya tiene todas las validaciones
             AdministradorResponseDTO adminCreado = administradorService.registrarAdministrador(adminDTO);
             
             return ResponseEntity.ok()
@@ -92,7 +93,7 @@ public class AuthController {
                 .body("Error interno del servidor: " + e.getMessage());
         }
     }
-
+    @Hidden
     @GetMapping("/verificar-usuario/{nombreUsuario}")
     public ResponseEntity<?> verificarNombreUsuario(@PathVariable String nombreUsuario) {
         try {
@@ -104,8 +105,9 @@ public class AuthController {
             return ResponseEntity.ok().body("DISPONIBLE");
         }
     }
-
+    
     // Endpoint adicional para verificar disponibilidad de correo
+    @Hidden
     @GetMapping("/verificar-correo/{correo}")
     public ResponseEntity<?> verificarCorreo(@PathVariable String correo) {
         try {

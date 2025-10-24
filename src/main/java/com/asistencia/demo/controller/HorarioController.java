@@ -18,7 +18,6 @@ public class HorarioController {
     @Autowired
     private HorarioService horarioService;
     
-    // Crear nuevo horario
     @Operation(summary = "Crear un nuevo horario", description = "Permite a un administrador crear un horario para un empleado")
     @PostMapping
     public ResponseEntity<HorarioResponseDTO> crearHorario( @Valid
