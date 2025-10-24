@@ -17,3 +17,7 @@ para actualizar las dependencias se puede hacer una de las siguiente operaciones
 1= ./gradlew build
 o si no funciona
 2= ./gradlew clean build --refresh-dependencies
+
+//////////////////////IMPORTANTE
+-para ya no rastrear se borro el archivo application.properties de la ruta "src/main/resources/application.properties"
+si se borra el archivo en el proximo pull solo se debe borrar el "-example" al archivo "application-example.properties"

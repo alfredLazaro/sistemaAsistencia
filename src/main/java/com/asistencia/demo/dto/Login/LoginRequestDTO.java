@@ -1,7 +1,11 @@
 package com.asistencia.demo.dto.login;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class LoginRequestDTO {
+    @Schema(example="adm")
     private String nombreUsuario;
+    @Schema(example="adm123")
     private String password;
 
     // Constructor vacío (necesario para frameworks como Spring)
@@ -18,7 +22,7 @@ public class LoginRequestDTO {
         return nombreUsuario;
     }
 
-    public String getpassword() {
+    public String getPassword() {
         return password;
     }
     // Setters
@@ -26,7 +30,7 @@ public class LoginRequestDTO {
         this.nombreUsuario = nombreUsuario;
     }
 
-    public void setpassword(String password) {
+    public void setPassword(String password) {
         this.password = password;
     }
 }

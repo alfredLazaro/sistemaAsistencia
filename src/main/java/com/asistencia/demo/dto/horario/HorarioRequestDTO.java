@@ -2,7 +2,6 @@ package com.asistencia.demo.dto.horario;
 
 import jakarta.validation.constraints.*;
 import com.asistencia.demo.model.DiaSemana;
-import com.fasterxml.jackson.annotation.JsonFormat; // ¡IMPORTANTE! Este falta
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -15,12 +14,10 @@ public class HorarioRequestDTO {
     
     @NotNull(message = "La hora de entrada es obligatoria")
     @Schema(example = "08:00")
-    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaEntrada;
     
     @NotNull(message = "La hora de salida es obligatoria")
     @Schema(example = "17:00")
-    @JsonFormat(pattern = "HH:mm")
     private LocalTime horaSalida;
     
     @Min(value = 0, message = "La tolerancia no puede ser negativa")
