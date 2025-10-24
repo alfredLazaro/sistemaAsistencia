@@ -2,7 +2,6 @@ package com.asistencia.demo.dto.horario;
 
 import jakarta.validation.constraints.*;
 import com.asistencia.demo.model.DiaSemana;
-import com.fasterxml.jackson.annotation.JsonFormat; // ¡IMPORTANTE! Este falta
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

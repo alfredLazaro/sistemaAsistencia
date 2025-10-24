@@ -2,7 +2,10 @@ package com.asistencia.demo.dto.administrador;
 
 import java.time.LocalDateTime;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class AdministradorResponseDTO {
+    @Schema(example="1")
     private Integer idUsuario;
     private String nombre;
     private String apellido;
