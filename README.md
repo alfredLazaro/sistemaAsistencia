@@ -20,4 +20,5 @@ o si no funciona
 
 //////////////////////IMPORTANTE
 -para ya no rastrear se borro el archivo application.properties de la ruta "src/main/resources/application.properties"
-si se borra el archivo en el proximo pull solo se debe borrar el "-example" al archivo "application-example.properties"
+si se borra el archivo en el proximo pull solo se debe copiar el archivo y borrar el "-example" al archivo "application-example.properties" 
+al final debes tener una copia con el nombre "application.properties"
