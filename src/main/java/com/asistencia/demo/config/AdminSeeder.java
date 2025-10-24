@@ -6,6 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.asistencia.demo.model.Administrador;
+import com.asistencia.demo.model.Rol;
 import com.asistencia.demo.repository.AdministradorRepository;
 @Component
 @Profile("dev")
@@ -29,6 +30,7 @@ public class AdminSeeder implements CommandLineRunner{
             admin1.setTelefono("123456789");
             admin1.setNombreUsuario("aAdmin");
             admin1.setPassword(passwordEncoder.encode("admin123"));
+            admin1.setRol(Rol.ROLE_ADMIN);
             
             Administrador admin2 = new Administrador();
             admin2.setNombre("Luis");
@@ -38,6 +40,7 @@ public class AdminSeeder implements CommandLineRunner{
             admin2.setTelefono("987654321");
             admin2.setNombreUsuario("lAdmin");
             admin2.setPassword(passwordEncoder.encode("admin456"));
+            admin2.setRol(Rol.ROLE_ADMIN);
 
             administradorRepository.save(admin1);
             administradorRepository.save(admin2);
