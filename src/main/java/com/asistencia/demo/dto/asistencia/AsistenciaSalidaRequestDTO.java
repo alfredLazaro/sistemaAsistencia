@@ -1,0 +1,35 @@
+package com.asistencia.demo.dto.asistencia;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public class AsistenciaSalidaRequestDTO {
+    
+    @NotNull(message = "El ID del empleado es obligatorio")
+    private Integer idEmpleado;
+    
+    @NotNull(message = "La fecha de asistencia es obligatoria")
+    @PastOrPresent(message = "La fecha de asistencia no puede ser futura")
+    private LocalDate fechaAsistencia;
+    
+    @NotNull(message = "La hora de salida es obligatoria")
+    private LocalTime horaSalida;
+    
+    @NotNull(message = "El ID de la ubicación es obligatorio")
+    private Integer idUbicacion;
+    
+    // Getters y Setters
+    public Integer getIdEmpleado() { return idEmpleado; }
+    public void setIdEmpleado(Integer idEmpleado) { this.idEmpleado = idEmpleado; }
+    
+    public LocalDate getFechaAsistencia() { return fechaAsistencia; }
+    public void setFechaAsistencia(LocalDate fechaAsistencia) { this.fechaAsistencia = fechaAsistencia; }
+    
+    public LocalTime getHoraSalida() { return horaSalida; }
+    public void setHoraSalida(LocalTime horaSalida) { this.horaSalida = horaSalida; }
+    
+    public Integer getIdUbicacion() { return idUbicacion; }
+    public void setIdUbicacion(Integer idUbicacion) { this.idUbicacion = idUbicacion; }
+}
