@@ -13,10 +13,10 @@ public class AsistenciaResponseDTO {
     private String estado;
     private String observaciones;
     private LocalDateTime creationDate;
-    private EmpleadoInfoDTO empleado;
+/*     private EmpleadoInfoDTO empleado;
     private AdministradorInfoDTO administradorSupervisor;
     private UbicacionInfoDTO ubicacion;
-
+ */
     // Constructores
     public AsistenciaResponseDTO() {}
 
@@ -59,7 +59,7 @@ public class AsistenciaResponseDTO {
     public LocalDateTime getCreationDate() { return creationDate; }
     public void setCreationDate(LocalDateTime creationDate) { this.creationDate = creationDate; }
 
-    public EmpleadoInfoDTO getEmpleado() { return empleado; }
+/*     public EmpleadoInfoDTO getEmpleado() { return empleado; }
     public void setEmpleado(EmpleadoInfoDTO empleado) { this.empleado = empleado; }
 
     public AdministradorInfoDTO getAdministradorSupervisor() { return administradorSupervisor; }
@@ -67,4 +67,5 @@ public class AsistenciaResponseDTO {
 
     public UbicacionInfoDTO getUbicacion() { return ubicacion; }
     public void setUbicacion(UbicacionInfoDTO ubicacion) { this.ubicacion = ubicacion; }
+ */
 }
