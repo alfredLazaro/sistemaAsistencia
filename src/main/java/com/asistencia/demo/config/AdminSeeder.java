@@ -6,6 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.asistencia.demo.model.Administrador;
+import com.asistencia.demo.model.Rol;
 import com.asistencia.demo.repository.AdministradorRepository;
 @Component
 @Profile("dev")
@@ -24,20 +25,22 @@ public class AdminSeeder implements CommandLineRunner{
             Administrador admin1 = new Administrador();
             admin1.setNombre("Ana");
             admin1.setApellido("Gómez Bolado");
-            admin1.setCedulaIdentidad("2141353464");
-            admin1.setCorreoInstitucional("ana.gomez@institucion.edu");
-            admin1.setTelefono("123456789");
+            admin1.setCedulaIdentidad("2353464");
+            admin1.setCorreoInstitucional("ana.gomez@instituc2ion.edu");
+            admin1.setTelefono("12789");
             admin1.setNombreUsuario("aAdmin");
             admin1.setPassword(passwordEncoder.encode("admin123"));
+            admin1.setRol(Rol.ROLE_ADMIN);
             
             Administrador admin2 = new Administrador();
             admin2.setNombre("Luis");
             admin2.setApellido("Pérez Rodrigez");
-            admin2.setCedulaIdentidad("21521454");
-            admin2.setCorreoInstitucional("luis.perez@institucion.edu");
+            admin2.setCedulaIdentidad("21454");
+            admin2.setCorreoInstitucional("luis.perez@institu3cion.edu");
             admin2.setTelefono("987654321");
             admin2.setNombreUsuario("lAdmin");
             admin2.setPassword(passwordEncoder.encode("admin456"));
+            admin2.setRol(Rol.ROLE_ADMIN);
 
             administradorRepository.save(admin1);
             administradorRepository.save(admin2);

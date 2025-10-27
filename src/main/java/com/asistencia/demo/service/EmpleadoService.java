@@ -101,11 +101,11 @@ public class EmpleadoService {
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
         
         // ELIMINACIÓN PERMANENTE
-        // empleadoRepository.delete(empleado);
+        empleadoRepository.delete(empleado);
         
         // RECOMENDADO: DESACTIVAR (soft delete)
-        empleado.setActivo(false);
-        empleadoRepository.save(empleado);
+        /* empleado.setActivo(false);
+        empleadoRepository.save(empleado); */
     }
 
     // ========== BUSCAR EMPLEADOS POR CARGO ==========
@@ -118,11 +118,9 @@ public class EmpleadoService {
     }
 
     // ========== MÉTODOS ADICIONALES ÚTILES ==========
-    
     // BUSCAR EMPLEADOS ACTIVOS
     public List<EmpleadoResponseDTO> listarEmpleadosActivos() {
         List<Empleado> empleados = empleadoRepository.findByActivoTrue();
-        
         return empleados.stream()
             .map(this::convertirEntidadAResponseDTO)
             .collect(Collectors.toList());
@@ -132,10 +130,8 @@ public class EmpleadoService {
     public EmpleadoResponseDTO reactivarEmpleado(Integer id) {
         Empleado empleado = empleadoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
-        
         empleado.setActivo(true);
         Empleado empleadoReactivated = empleadoRepository.save(empleado);
-        
         return convertirEntidadAResponseDTO(empleadoReactivated);
     }
 
@@ -143,17 +139,14 @@ public class EmpleadoService {
     public EmpleadoResponseDTO buscarPorCedula(String cedula) {
         Empleado empleado = empleadoRepository.findByCedulaIdentidad(cedula)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con cédula: " + cedula));
-        
         return convertirEntidadAResponseDTO(empleado);
     }
 
     // ========== MÉTODOS PRIVADOS DE APOYO ==========
-
     private void validarUnicidad(String cedulaIdentidad, String correoInstitucional) {
         if (usuarioRepository.existsByCedulaIdentidad(cedulaIdentidad)) {
             throw new RuntimeException("Ya existe un usuario con la cédula: " + cedulaIdentidad);
         }
-        
         if (usuarioRepository.existsByCorreoInstitucional(correoInstitucional)) {
             throw new RuntimeException("Ya existe un usuario con el correo: " + correoInstitucional);
         }
@@ -161,7 +154,6 @@ public class EmpleadoService {
 
     private Empleado convertirCreateDTOAEntidad(EmpleadoCreateDTO dto) {
         Empleado empleado = new Empleado();
-        
         // Datos del Usuario (padre)
         empleado.setNombre(dto.getNombre());
         empleado.setApellido(dto.getApellido());
@@ -196,7 +188,6 @@ public class EmpleadoService {
 
     private EmpleadoResponseDTO convertirEntidadAResponseDTO(Empleado empleado) {
         EmpleadoResponseDTO responseDTO = new EmpleadoResponseDTO();
-        
         responseDTO.setIdUsuario(empleado.getIdUsuario());
         responseDTO.setNombre(empleado.getNombre());
         responseDTO.setApellido(empleado.getApellido());

@@ -1,8 +1,7 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
-import java.time.LocalTime;
+
 import java.time.LocalDateTime;
 @Entity
 @Table(name = "codigo_qr")

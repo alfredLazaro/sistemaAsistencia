@@ -17,16 +17,16 @@ import java.util.Map;
 @RequestMapping("/api/empleados")
 public class EmpleadoController {
     
-    //  INYECTAR EL SERVICE
+    //INYECTAR EL SERVICE
     @Autowired
     private EmpleadoService empleadoService;
 
-    //  CREAR Empleado
+    //CREAR Empleado
     @Operation(summary = "Crear un nuevo empleado")
     @PostMapping
     public ResponseEntity<?> crearEmpleado(
             @Valid @RequestBody EmpleadoCreateDTO empleadoDTO,
-            @RequestHeader("X-Admin-Id") Integer adminId) { // 🔐 Header de autenticación
+            @RequestHeader("X-Admin-Id") Integer adminId) { //Header de autenticación
         try {
             EmpleadoResponseDTO response = empleadoService.crearEmpleado(empleadoDTO, adminId);
             return ResponseEntity.ok(response);
@@ -35,7 +35,7 @@ public class EmpleadoController {
         }
     }
     
-    //  OBTENER Empleado por ID
+    //OBTENER Empleado por ID
     @Operation(summary = "OBTENER Empleado por ID")
     @GetMapping("/{id}")
     public ResponseEntity<EmpleadoResponseDTO> obtenerEmpleado(@PathVariable Integer id) {
@@ -43,7 +43,7 @@ public class EmpleadoController {
         return ResponseEntity.ok(response);
     }
     
-    // ✅ LISTAR todos los Empleados
+    //LISTAR todos los Empleados
     @Operation(summary = "LISTAR todos los Empleados")
     @GetMapping
     public ResponseEntity<List<EmpleadoResponseDTO>> listarEmpleados() {
@@ -56,7 +56,7 @@ public class EmpleadoController {
         List<EmpleadoResponseDTO> response = empleadoService.listarEmpleadosActivos();
         return ResponseEntity.ok(response);
     }
-    // ✅ ACTUALIZAR Empleado
+    //ACTUALIZAR Empleado
     @Hidden
     @PutMapping("/{id}")
     public ResponseEntity<?> actualizarEmpleado(
@@ -71,7 +71,7 @@ public class EmpleadoController {
                 return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
             }
         }
-    @Operation(summary = "LISTAR todos los Empleados", description="te permite cambiar el estado de los campos telefono,cargo y si esta activo")
+    @Operation(summary = "Actualizar datos de Empleado", description="te permite cambiar el estado de los campos telefono,cargo y si esta activo")
     @PutMapping("telef/{id}")
     public ResponseEntity<?> actualizarTelefEmpleado(
             @PathVariable Integer id,
@@ -85,8 +85,8 @@ public class EmpleadoController {
             return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
         }
     }
-    
-    // ✅ ELIMINAR Empleado (o desactivar)
+    //ELIMINAR Empleado (o desactivar)
+    @Operation(summary = "Elimina empleado")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminarEmpleado(@PathVariable Integer id,
                                 @RequestHeader("X-Admin-Id") Integer adminId) {
@@ -97,8 +97,7 @@ public class EmpleadoController {
             return ResponseEntity.status(403).body(Map.of("error", e.getMessage()));
         }
     }
-    
-    // ✅ BUSCAR Empleados por cargo (opcional)
+    //BUSCAR Empleados por cargo (opcional)
     @Operation(summary = "Empleados por cargo")
     @GetMapping("/cargo/{cargo}")
     public ResponseEntity<List<EmpleadoResponseDTO>> buscarPorCargo(@PathVariable String cargo) {
