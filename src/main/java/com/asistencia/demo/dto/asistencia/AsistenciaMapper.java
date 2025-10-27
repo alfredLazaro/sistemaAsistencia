@@ -22,6 +22,8 @@ public class AsistenciaMapper {
         dto.setObservaciones(asistencia.getObservaciones());
         dto.setCreationDate(asistencia.getCreationDate());
 
+        //es interesante que devuelva esta informacion pero no es crucial por ahora
+        /* 
         // Mapear empleado
         if (asistencia.getEmpleado() != null) {
             dto.setEmpleado(mapEmpleadoToDTO(asistencia.getEmpleado()));
@@ -35,7 +37,7 @@ public class AsistenciaMapper {
         // Mapear ubicación
         if (asistencia.getUbicacion() != null) {
             dto.setUbicacion(mapUbicacionToDTO(asistencia.getUbicacion()));
-        }
+        } */
 
         return dto;
     }
