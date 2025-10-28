@@ -1,9 +1,6 @@
 package com.asistencia.demo.dto.asistencia;
 
 import com.asistencia.demo.model.Asistencia;
-import com.asistencia.demo.model.Empleado;
-import com.asistencia.demo.model.Administrador;
-import com.asistencia.demo.model.Ubicacion;
 
 public class AsistenciaMapper {
 
