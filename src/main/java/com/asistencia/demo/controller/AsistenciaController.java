@@ -19,7 +19,7 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class AsistenciaController {
 
-    /* @Autowired
+    @Autowired
     private AsistenciaService asistenciaService;
     
     @Autowired
@@ -27,8 +27,7 @@ public class AsistenciaController {
 
     @PostMapping("/entrada")
     public ResponseEntity<Asistencia> registrarEntrada(@RequestBody AsistenciaRequestDTO request) {
-        Empleado empleado = empleadoService.findById(request.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+        Empleado empleado = empleadoService.findById(request.getIdEmpleado());
         
         Asistencia asistencia = asistenciaService.registrarEntrada(
             empleado, 
@@ -42,8 +41,7 @@ public class AsistenciaController {
 
     @PostMapping("/salida")
     public ResponseEntity<Asistencia> registrarSalida(@RequestBody AsistenciaRequestDTO request) {
-        Empleado empleado = empleadoService.findById(request.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+        Empleado empleado = empleadoService.findById(request.getIdEmpleado());
         
         Asistencia asistencia = asistenciaService.registrarSalida(
             empleado, 
@@ -57,8 +55,7 @@ public class AsistenciaController {
 
     @GetMapping("/empleado/{idEmpleado}")
     public ResponseEntity<List<Asistencia>> obtenerAsistenciasPorEmpleado(@PathVariable Integer idEmpleado) {
-        Empleado empleado = empleadoService.findById(idEmpleado)
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+        Empleado empleado = empleadoService.findById(idEmpleado);
         
         List<Asistencia> asistencias = asistenciaService.findByEmpleado(empleado);
         return ResponseEntity.ok(asistencias);
@@ -69,5 +66,5 @@ public class AsistenciaController {
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         List<Asistencia> asistencias = asistenciaService.findByFecha(fecha);
         return ResponseEntity.ok(asistencias);
-    } */
+    }
 }

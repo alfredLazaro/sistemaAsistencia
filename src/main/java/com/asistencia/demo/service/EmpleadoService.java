@@ -45,7 +45,12 @@ public class EmpleadoService {
         
         return convertirEntidadAResponseDTO(empleado);
     }
-
+    public Empleado findById(Integer id) {
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        return empleado;
+    }
     // ========== LISTAR TODOS LOS EMPLEADOS ==========
     public List<EmpleadoResponseDTO> listarEmpleados() {
         List<Empleado> empleados = empleadoRepository.findAll();
