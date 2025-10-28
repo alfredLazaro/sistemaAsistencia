@@ -1,16 +1,34 @@
 package com.asistencia.demo.dto.ubicacion;
 
 import jakarta.validation.constraints.NotNull;
-
+import io.swagger.v3.oas.annotations.media.Schema;
+@Schema(
+    description = "DTO para validar si un usuario se encuentra dentro del radio permitido de una ubicación"
+)
 public class ValidacionUbicacionRequestDTO {
     
     @NotNull(message = "La latitud es obligatoria")
+    @Schema(
+        description = "Latitud actual del usuario obtenida desde el dispositivo móvil",
+        example = "-12.046374",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private Double latitudUsuario;
     
     @NotNull(message = "La longitud es obligatoria")
+    @Schema(
+        description = "Longitud actual del usuario obtenida desde el dispositivo móvil",
+        example = "-77.042793",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private Double longitudUsuario;
     
     @NotNull(message = "El ID de la ubicación es obligatorio")
+    @Schema(
+        description = "ID de la ubicación contra la cual se validarán las coordenadas del usuario",
+        example = "1",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private Integer idUbicacion;
     
     // Constructores
