@@ -43,5 +43,5 @@ public interface AsistenciaService {
     
     // Métodos adicionales para compatibilidad (opcionales)
     List<Asistencia> findAllEntities();
-    Optional<Asistencia> findEntityById(Integer id);
+    Asistencia findEntityById(Integer id);
 }

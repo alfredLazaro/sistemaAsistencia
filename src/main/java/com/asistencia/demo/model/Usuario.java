@@ -73,5 +73,5 @@ public abstract class Usuario {
     public void preUpdate(){
         this.updateDate = LocalDateTime.now();
     }
-
+    public String getNombreCompleto(){ return nombre + " "+apellido;}
 }

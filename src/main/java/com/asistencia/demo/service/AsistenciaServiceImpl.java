@@ -4,7 +4,6 @@ import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
 import com.asistencia.demo.model.Horario;
 import com.asistencia.demo.dto.asistencia.*;
-import com.asistencia.demo.dto.ubicacion.UbicacionResponseDTO;
 import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionRequestDTO;
 import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionResponseDTO;
 import com.asistencia.demo.model.Administrador;
@@ -127,7 +126,7 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         
         // Buscar asistencia de entrada del día
         Optional<Asistencia> asistenciaEntrada = asistenciaRepository
-                .findByEmpleadoAndFechaAsistenciaAndTipoMarcado(empleado, request.getFecha(), "ENTRADA");
+                .findByEmpleadoAndFechaAsistenciaAndTipoMarcado(empleado, request.getFechaAsistencia(), "ENTRADA");
         
         Asistencia asistencia;
         
@@ -147,7 +146,7 @@ public class AsistenciaServiceImpl implements AsistenciaService {
                     .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
             
             asistencia = new Asistencia();
-            asistencia.setFechaAsistencia(request.getFecha());
+            asistencia.setFechaAsistencia(request.getFechaAsistencia());
             asistencia.setHoraSalidaMarcada(request.getHoraSalida());
             asistencia.setTipoMarcado("SALIDA");
             asistencia.setEmpleado(empleado);
@@ -159,13 +158,13 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         return convertToRegistroResponseDTO(savedAsistencia, "Salida registrada exitosamente");
     }
 
-   /*  @Override
+  /*   @Override
     public AsistenciaRegistroResponseDTO registrarAsistenciaCompleta(AsistenciaCompletaRequestDTO request) {
         Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         
         // Verificar si ya existe asistencia para este día
-        if (existeAsistenciaDelDia(empleado, request.getFecha())) {
+        if (existeAsistenciaDelDia(request.getIdEmpleado(), request.getFecha())) {
             throw new RuntimeException("Ya existe un registro de asistencia para este empleado en la fecha especificada");
         }
         
@@ -189,7 +188,10 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     
     @Override
     @Transactional(readOnly = true)
-    public List<AsistenciaResponseDTO> findByEmpleado(Empleado empleado) {
+    public List<AsistenciaResponseDTO> findByEmpleado(Integer idEmpleado) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         return asistenciaRepository.findByEmpleado(empleado)
                 .stream()
                 .map(this::convertToResponseDTO)
@@ -198,7 +200,10 @@ public class AsistenciaServiceImpl implements AsistenciaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AsistenciaResponseDTO> findByEmpleadoAndFecha(Empleado empleado, LocalDate fecha) {
+    public List<AsistenciaResponseDTO> findByEmpleadoAndFecha(Integer idEmpleado, LocalDate fecha) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         return asistenciaRepository.findByEmpleadoAndFechaAsistencia(empleado, fecha)
                 .stream()
                 .map(this::convertToResponseDTO)
@@ -225,7 +230,10 @@ public class AsistenciaServiceImpl implements AsistenciaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AsistenciaResumenDTO> findByEmpleadoAndRangoFechas(Empleado empleado, LocalDate startDate, LocalDate endDate) {
+    public List<AsistenciaResumenDTO> findByEmpleadoAndRangoFechas(Integer idEmpleado, LocalDate startDate, LocalDate endDate) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         return asistenciaRepository.findByEmpleadoAndFechaAsistenciaBetween(empleado, startDate, endDate)
                 .stream()
                 .map(this::convertToResumenDTO)
@@ -275,13 +283,19 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     
     @Override
     @Transactional(readOnly = true)
-    public boolean existeAsistenciaDelDia(Empleado empleado, LocalDate fecha) {
+    public boolean existeAsistenciaDelDia(Integer idEmpleado, LocalDate fecha) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         return !asistenciaRepository.findByEmpleadoAndFechaAsistencia(empleado, fecha).isEmpty();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<AsistenciaResponseDTO> obtenerAsistenciaDelDia(Empleado empleado, LocalDate fecha) {
+    public Optional<AsistenciaResponseDTO> obtenerAsistenciaDelDia(Integer idEmpleado, LocalDate fecha) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         List<Asistencia> asistencias = asistenciaRepository.findByEmpleadoAndFechaAsistencia(empleado, fecha);
         return asistencias.isEmpty() ? 
                 Optional.empty() : 
@@ -292,7 +306,10 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     
     @Override
     @Transactional(readOnly = true)
-    public Long contarAsistenciasPorEmpleadoYRango(Empleado empleado, LocalDate startDate, LocalDate endDate) {
+    public Long contarAsistenciasPorEmpleadoYRango(Integer idEmpleado, LocalDate startDate, LocalDate endDate) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
         return asistenciaRepository.countByEmpleadoAndFechaAsistenciaBetween(empleado, startDate, endDate);
     }
 
@@ -309,32 +326,32 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     
     private AsistenciaResponseDTO convertToResponseDTO(Asistencia asistencia) {
         return AsistenciaResponseDTO.builder()
-                .id(asistencia.getId())
+                .id(asistencia.getIdAsistencia())
                 .fechaAsistencia(asistencia.getFechaAsistencia())
                 .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
                 .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
                 .tipoMarcado(asistencia.getTipoMarcado())
                 .estado(asistencia.getEstado())
                 .observaciones(asistencia.getObservaciones())
-                .idEmpleado(asistencia.getEmpleado().getId())
-                .nombreEmpleado(asistencia.getEmpleado().getNombreCompleto())
+                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
+                .nombreEmpleado(asistencia.getEmpleado().getNombre()+" "+asistencia.getEmpleado().getApellido())
                 .idUbicacion(asistencia.getUbicacion().getId())
                 .nombreUbicacion(asistencia.getUbicacion().getNombre())
-                .idHorario(asistencia.getHorario() != null ? asistencia.getHorario().getId() : null)
+                .idHorario(asistencia.getHorarios() != null ? asistencia.getHorarios().getId() : null)
                 .idAdministradorSupervisor(asistencia.getAdministradorSupervisor() != null ? 
-                        asistencia.getAdministradorSupervisor().getId() : null)
+                        asistencia.getAdministradorSupervisor().getIdUsuario() : null)
                 .build();
     }
 
     private AsistenciaRegistroResponseDTO convertToRegistroResponseDTO(Asistencia asistencia, String mensaje) {
         return AsistenciaRegistroResponseDTO.builder()
-                .id(asistencia.getId())
+                .id(asistencia.getIdAsistencia())
                 .fechaAsistencia(asistencia.getFechaAsistencia())
                 .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
                 .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
                 .tipoMarcado(asistencia.getTipoMarcado())
                 .estado(asistencia.getEstado())
-                .idEmpleado(asistencia.getEmpleado().getId())
+                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
                 .nombreEmpleado(asistencia.getEmpleado().getNombreCompleto())
                 .mensaje(mensaje)
                 .fechaRegistro(LocalDate.now())
@@ -344,12 +361,12 @@ public class AsistenciaServiceImpl implements AsistenciaService {
 
     private AsistenciaResumenDTO convertToResumenDTO(Asistencia asistencia) {
         return AsistenciaResumenDTO.builder()
-                .id(asistencia.getId())
+                .id(asistencia.getIdAsistencia())
                 .fechaAsistencia(asistencia.getFechaAsistencia())
                 .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
                 .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
                 .estado(asistencia.getEstado())
-                .idEmpleado(asistencia.getEmpleado().getId())
+                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
                 .nombreEmpleado(asistencia.getEmpleado().getNombreCompleto())
                 .duracionJornada(calcularDuracionJornada(asistencia))
                 .build();
