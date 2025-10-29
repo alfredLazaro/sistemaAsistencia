@@ -40,7 +40,21 @@ public class AsistenciaEntradaRequestDTO {
         requiredMode = Schema.RequiredMode.REQUIRED
     )
     private Integer idUbicacion;
-    
+
+    @NotNull(message = "La latitud es obligatoria")
+    @Schema(
+        description = "Coordenada de latitud para geolocalización",
+        example = "-12.046374",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private Double latitudUsuario;  // Para validación de ubicación
+    @NotNull(message = "La longitud es obligatoria")
+    @Schema(
+        description = "Coordenada de longitud para geolocalización",
+        example = "-77.042793",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private Double longitudUsuario; // Para validación de ubicación
     // Getters y Setters
     public Integer getIdEmpleado() { return idEmpleado; }
     public void setIdEmpleado(Integer idEmpleado) { this.idEmpleado = idEmpleado; }
@@ -53,4 +67,9 @@ public class AsistenciaEntradaRequestDTO {
     
     public Integer getIdUbicacion() { return idUbicacion; }
     public void setIdUbicacion(Integer idUbicacion) { this.idUbicacion = idUbicacion; }
+    public Double getLatitudUsuario() { return latitudUsuario;}
+    public void setLatitudUsuario(Double latitud){ latitudUsuario=latitud;}
+    public Double getLongitudUsuario(){ return longitudUsuario;}
+    public void setLongitudUsuario(Double longitud){  longitudUsuario=longitud;}
+
 }

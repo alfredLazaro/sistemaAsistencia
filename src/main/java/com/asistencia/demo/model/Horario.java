@@ -1,7 +1,10 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
+
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 @Entity
 @Table(name = "horario")
 public class Horario {
@@ -26,7 +29,9 @@ public class Horario {
     @ManyToOne
     @JoinColumn(name = "id_empleado", nullable = false)
     private Empleado empleado;
-    
+    // Relación UNO a MUCHOS: Un horario puede tener MUCHAS asistencias
+    @OneToMany(mappedBy = "horario")
+    private List<Asistencia> asistencias;
     public Horario() {}
 
     public Horario(DiaSemana diaSemana, LocalTime horaEntrada, LocalTime horaSalida, Empleado empleado) {
@@ -44,6 +49,23 @@ public class Horario {
         this.empleado = empleado;
     }
 
+    // Métodos de utilidad
+    public boolean esHorarioValidoParaFecha(LocalDate fecha) {
+        return this.diaSemana.equals(obtenerDiaSemanaDesdeFecha(fecha));
+    }
+    
+    public boolean estaDentroDelHorario(LocalTime hora) {
+        return !hora.isBefore(horaEntrada) && !hora.isAfter(horaSalida);
+    }
+    
+    public boolean esPuntual(LocalTime horaMarcada) {
+        LocalTime horaMaxima = horaEntrada.plusMinutes(toleranciaMinutos);
+        return !horaMarcada.isAfter(horaMaxima);
+    }
+    
+    private DiaSemana obtenerDiaSemanaDesdeFecha(LocalDate fecha) {
+        return DiaSemana.valueOf(fecha.getDayOfWeek().name());
+    }
     public Integer getIdHorario() { return idHorario; }
     public void setIdHorario(Integer idHorario) { this.idHorario = idHorario; }
     

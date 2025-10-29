@@ -1,5 +1,6 @@
 package com.asistencia.demo.service;
 
+import com.asistencia.demo.dto.asistencia.AsistenciaEntradaRequestDTO;
 import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
 
@@ -17,7 +18,7 @@ public interface AsistenciaService {
     void deleteById(Integer id);
     
     // Operaciones específicas de negocio
-    Asistencia registrarEntrada(Empleado empleado, LocalDate fecha, LocalTime horaEntrada, Integer idUbicacion);
+    Asistencia registrarEntrada(AsistenciaEntradaRequestDTO entradaRequestDTO);
     Asistencia registrarSalida(Empleado empleado, LocalDate fecha, LocalTime horaSalida, Integer idUbicacion);
     Asistencia registrarAsistenciaCompleta(Empleado empleado, LocalDate fecha, LocalTime horaEntrada, 
                                           LocalTime horaSalida, Integer idUbicacion);

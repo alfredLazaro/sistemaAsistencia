@@ -43,7 +43,11 @@ public class Asistencia {
     @ManyToOne
     @JoinColumn(name = "id_ubicacion")
     private Ubicacion ubicacion;
-    
+    // Relación MUCHOS a UNO: Una asistencia se marca para UN horario específico
+    @ManyToOne
+    @JoinColumn(name = "id_horario", nullable = false)
+    private Horario horario;
+
     @Column(name = "creation_date")
     private LocalDateTime creationDate;
     
@@ -52,11 +56,12 @@ public class Asistencia {
     
     // Constructor para marcado de entrada
     public Asistencia(LocalDate fechaAsistencia, LocalTime horaEntradaMarcada, 
-                     Empleado empleado, Ubicacion ubicacion) {
+                     Empleado empleado, Ubicacion ubicacion, Horario horario) {
         this.fechaAsistencia = fechaAsistencia;
         this.horaEntradaMarcada = horaEntradaMarcada;
         this.empleado = empleado;
         this.ubicacion = ubicacion;
+        this.horario = horario;
         this.tipoMarcado = "ENTRADA";
     }
     

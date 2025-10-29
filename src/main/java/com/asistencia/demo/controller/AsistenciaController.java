@@ -44,14 +44,8 @@ public class AsistenciaController {
     @PostMapping("/entrada")
     public ResponseEntity<Asistencia> registrarEntrada(
         @RequestBody AsistenciaEntradaRequestDTO request) {
-        Empleado empleado = empleadoService.findById(request.getIdEmpleado());
         
-        Asistencia asistencia = asistenciaService.registrarEntrada(
-            empleado, 
-            request.getFechaAsistencia(), 
-            request.getHoraEntrada(), 
-            request.getIdUbicacion()
-        );
+        Asistencia asistencia = asistenciaService.registrarEntrada(request);
         
         return ResponseEntity.ok(asistencia);
     }

@@ -3,6 +3,7 @@ package com.asistencia.demo.service;
 import com.asistencia.demo.dto.horario.HorarioRequestDTO;
 import com.asistencia.demo.dto.horario.HorarioResponseDTO;
 import com.asistencia.demo.model.Horario;
+import com.asistencia.demo.model.DiaSemana;
 import com.asistencia.demo.model.Empleado;    
 import com.asistencia.demo.repository.HorarioRepository;
 import com.asistencia.demo.repository.EmpleadoRepository;
@@ -11,7 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,6 +89,23 @@ public class HorarioService {
         return horarioRepository.findByEmpleado(empleado).stream()
             .map(this::convertirAResponseDTO)
             .collect(Collectors.toList());
+    }
+
+    public List<Horario> obtenerHorariosDelDia(Empleado empleado, LocalDate fecha) {
+        DiaSemana diaSemana = obtenerDiaSemana(fecha);
+        return horarioRepository.findByEmpleadoAndDiaSemana(empleado, diaSemana);
+    }
+    
+    public Optional<Horario> encontrarHorarioParaMarcado(Empleado empleado, LocalDate fecha, LocalTime hora) {
+        List<Horario> horariosDelDia = obtenerHorariosDelDia(empleado, fecha);
+        
+        return horariosDelDia.stream()
+                .filter(horario -> horario.estaDentroDelHorario(hora))
+                .findFirst();
+    }
+    
+    private DiaSemana obtenerDiaSemana(LocalDate fecha) {
+        return DiaSemana.valueOf(fecha.getDayOfWeek().name());
     }
     // Método de conversión
     private HorarioResponseDTO convertirAResponseDTO(Horario horario) {

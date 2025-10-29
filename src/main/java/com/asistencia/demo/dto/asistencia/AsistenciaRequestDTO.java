@@ -15,7 +15,7 @@ public class AsistenciaRequestDTO {
     @NotNull(message = "El ID del empleado es obligatorio")
     @Schema(
         description = "ID único del empleado que registra la asistencia",
-        example = "123",
+        example = "12",
         requiredMode = Schema.RequiredMode.REQUIRED
     )
     private Integer idEmpleado;

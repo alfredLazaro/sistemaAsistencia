@@ -2,6 +2,12 @@ package com.asistencia.demo.service;
 
 import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
+import com.asistencia.demo.model.Horario;
+import com.asistencia.demo.dto.asistencia.AsistenciaEntradaRequestDTO;
+import com.asistencia.demo.dto.asistencia.AsistenciaRequestDTO;
+import com.asistencia.demo.dto.ubicacion.UbicacionResponseDTO;
+import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionRequestDTO;
+import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionResponseDTO;
 import com.asistencia.demo.model.Administrador;
 import com.asistencia.demo.model.Ubicacion;
 import com.asistencia.demo.repository.AsistenciaRepository;
@@ -33,7 +39,10 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     
     @Autowired
     private AdministradorRepository administradorRepository;
-
+    @Autowired
+    private HorarioService horarioService;
+    @Autowired
+    private UbicacionService ubicacionService;
     @Override
     @Transactional(readOnly = true)
     public List<Asistencia> findAll() {
@@ -57,24 +66,39 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     }
 
     @Override
-    public Asistencia registrarEntrada(Empleado empleado, LocalDate fecha, LocalTime horaEntrada, Integer idUbicacion) {
-        // Verificar si ya existe una asistencia para este empleado en la fecha
-        Optional<Asistencia> asistenciaExistente = asistenciaRepository
-                .findByEmpleadoAndFechaAsistenciaAndTipoMarcado(empleado, fecha, "ENTRADA");
+    public Asistencia registrarEntrada(AsistenciaEntradaRequestDTO request) {
+        Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         
-        if (asistenciaExistente.isPresent()) {
-            throw new RuntimeException("Ya se registró la entrada para este empleado en la fecha especificada");
+        // 1. Encontrar el horario correspondiente
+        Horario horario = horarioService.encontrarHorarioParaMarcado(
+            empleado, 
+            request.getFechaAsistencia(), 
+            request.getHoraEntrada()
+        ).orElseThrow(() -> new RuntimeException("No hay horario asignado para esta hora"));
+        
+        ValidacionUbicacionRequestDTO ubiDto= new ValidacionUbicacionRequestDTO(
+            request.getLatitudUsuario(), 
+            request.getLongitudUsuario(),request.getIdUbicacion());
+        ValidacionUbicacionResponseDTO ubicRes = ubicacionService.validarUbicacionParaAsistencia(ubiDto);
+        Ubicacion ubicacion= new Ubicacion();
+        ubicacion.setLatitud(request.getLatitudUsuario());
+        ubicacion.setLongitud(request.getLongitudUsuario());
+        if(ubicRes.getEsValida()){
+
         }
+        // 3. Determinar estado (PUNTUAL/TARDANZA)
+        String estado = horario.esPuntual(request.getHoraEntrada()) ? "PUNTUAL" : "TARDANZA";
         
-        // Obtener la ubicación
-        Ubicacion ubicacion = ubicacionRepository.findById(idUbicacion)
-                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
-        
-        // Crear nueva asistencia de entrada
-        Asistencia asistencia = new Asistencia(fecha, horaEntrada, empleado, ubicacion);
-        
-        // Determinar estado automáticamente (puedes personalizar esta lógica)
-        asistencia.setEstado(determinarEstadoEntrada(horaEntrada));
+        // 4. Crear asistencia
+        Asistencia asistencia = new Asistencia(
+            request.getFechaAsistencia(),
+            request.getHoraEntrada(),
+            empleado,
+            ubicacion,
+            horario
+        );
+        asistencia.setEstado(estado);
         
         return asistenciaRepository.save(asistencia);
     }
