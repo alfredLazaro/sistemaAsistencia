@@ -6,13 +6,13 @@ import jakarta.validation.constraints.*;
 public class EmpleadoCreateDTO {
     
     @NotBlank(message = "El nombre es obligatorio")
-    @Size(min = 2, max = 30, message = "El nombre debe tener entre 2 y 30 caracteres")
+    @Size( max = 100, message = "El nombre debe tener entre 2 y 30 caracteres")
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$", message = "El nombre solo puede contener letras y espacios")
     @Schema(example="Jorge")
     private String nombre;
     
     @NotBlank(message = "El apellido es obligatorio")
-    @Size(min = 2, max = 40, message = "El apellido debe tener entre 2 y 40 caracteres")
+    @Size( max = 100, message = "El apellido debe tener entre 2 y 40 caracteres")
     @Pattern(regexp = "^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$", message = "El apellido solo puede contener letras y espacios")
     @Schema(example="Gonzales Reiaso")
     private String apellido;
