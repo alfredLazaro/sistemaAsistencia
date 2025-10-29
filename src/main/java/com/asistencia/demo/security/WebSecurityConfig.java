@@ -113,7 +113,8 @@ public class WebSecurityConfig {
             "Accept",
             "Origin",
             "Access-Control-Request-Method",
-            "Access-Control-Request-Headers"
+            "Access-Control-Request-Headers",
+            "X-Admin-Id"
         ));
         
         // Headers expuestos al frontend
