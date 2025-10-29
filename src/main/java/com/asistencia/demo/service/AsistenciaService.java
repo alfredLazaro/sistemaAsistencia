@@ -1,6 +1,6 @@
 package com.asistencia.demo.service;
 
-import com.asistencia.demo.dto.asistencia.AsistenciaEntradaRequestDTO;
+import com.asistencia.demo.dto.asistencia.*;
 import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
 
@@ -10,36 +10,38 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AsistenciaService {
-    
     // Operaciones CRUD básicas
-    List<Asistencia> findAll();
-    Optional<Asistencia> findById(Integer id);
-    Asistencia save(Asistencia asistencia);
+    List<AsistenciaResponseDTO> findAll();
+    Optional<AsistenciaResponseDTO> findById(Integer id);
+    AsistenciaResponseDTO save(Asistencia asistencia);
     void deleteById(Integer id);
     
     // Operaciones específicas de negocio
-    Asistencia registrarEntrada(AsistenciaEntradaRequestDTO entradaRequestDTO);
-    Asistencia registrarSalida(Empleado empleado, LocalDate fecha, LocalTime horaSalida, Integer idUbicacion);
-    Asistencia registrarAsistenciaCompleta(Empleado empleado, LocalDate fecha, LocalTime horaEntrada, 
-                                          LocalTime horaSalida, Integer idUbicacion);
+    AsistenciaRegistroResponseDTO registrarEntrada(AsistenciaEntradaRequestDTO entradaRequestDTO);
+    AsistenciaRegistroResponseDTO registrarSalida(AsistenciaSalidaRequestDTO salidaRequestDTO);
+    //AsistenciaRegistroResponseDTO registrarAsistenciaCompleta(AsistenciaCompletaRequestDTO requestDTO);
     
     // Consultas
-    List<Asistencia> findByEmpleado(Empleado empleado);
-    List<Asistencia> findByEmpleadoAndFecha(Empleado empleado, LocalDate fecha);
-    List<Asistencia> findByFecha(LocalDate fecha);
-    List<Asistencia> findByRangoFechas(LocalDate startDate, LocalDate endDate);
-    List<Asistencia> findByEmpleadoAndRangoFechas(Empleado empleado, LocalDate startDate, LocalDate endDate);
+    List<AsistenciaResponseDTO> findByEmpleado(Integer idEmpleado);
+    List<AsistenciaResponseDTO> findByEmpleadoAndFecha(Integer idEmpleado, LocalDate fecha);
+    List<AsistenciaResponseDTO> findByFecha(LocalDate fecha);
+    List<AsistenciaResponseDTO> findByRangoFechas(LocalDate startDate, LocalDate endDate);
+    List<AsistenciaResumenDTO> findByEmpleadoAndRangoFechas(Integer idEmpleado, LocalDate startDate, LocalDate endDate);
     
     // Operaciones de actualización
-    Asistencia actualizarEstado(Integer idAsistencia, String estado, String observaciones);
-    Asistencia agregarObservacion(Integer idAsistencia, String observacion);
-    Asistencia asignarSupervisor(Integer idAsistencia, Integer idAdministrador);
+    AsistenciaResponseDTO actualizarEstado(Integer idAsistencia, String estado, String observaciones);
+    AsistenciaResponseDTO agregarObservacion(Integer idAsistencia, String observacion);
+    AsistenciaResponseDTO asignarSupervisor(Integer idAsistencia, Integer idAdministrador);
     
     // Validaciones y verificaciones
-    boolean existeAsistenciaDelDia(Empleado empleado, LocalDate fecha);
-    Optional<Asistencia> obtenerAsistenciaDelDia(Empleado empleado, LocalDate fecha);
+    boolean existeAsistenciaDelDia(Integer idEmpleado, LocalDate fecha);
+    Optional<AsistenciaResponseDTO> obtenerAsistenciaDelDia(Integer idEmpleado, LocalDate fecha);
     
     // Reportes y estadísticas
-    Long contarAsistenciasPorEmpleadoYRango(Empleado empleado, LocalDate startDate, LocalDate endDate);
-    List<Asistencia> encontrarTardanzas(LocalDate fecha, LocalTime horaLimite);
+    Long contarAsistenciasPorEmpleadoYRango(Integer idEmpleado, LocalDate startDate, LocalDate endDate);
+    List<AsistenciaResumenDTO> encontrarTardanzas(LocalDate fecha, LocalTime horaLimite);
+    
+    // Métodos adicionales para compatibilidad (opcionales)
+    List<Asistencia> findAllEntities();
+    Optional<Asistencia> findEntityById(Integer id);
 }
