@@ -1,5 +1,6 @@
 package com.asistencia.demo.service;
 
+import com.asistencia.demo.dto.empleado.EmpleadoCompletoDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoCreateDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoResponseDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoUpdateDTO;
@@ -55,11 +56,35 @@ public class EmpleadoService {
             .collect(Collectors.toList());
     }
     @Transactional(readOnly = true)
-    public List<Empleado> listarEmpleadosCompletos() {
+    public List<EmpleadoCompletoDTO> listarEmpleadosCompletos() {
         // Usar consulta optimizada para evitar problema N+1
-        List<Empleado> empleados = empleadoRepository.findAllWithHorariosAndAsistencias();
+        List<Empleado> empleados = empleadoRepository.findAll();
+                // Convertir a DTOs y completar la información
+        return empleados.stream()
+                .map(this::construirEmpleadoCompleto)
+                .collect(Collectors.toList());
+    }
+        private EmpleadoCompletoDTO construirEmpleadoCompleto(Empleado empleado) {
+        EmpleadoCompletoDTO dto = convertirEntidadBasicaADTO(empleado);
         
-        return empleados;
+        
+        return dto;
+    }
+
+    /**
+     * Conversión básica de Empleado a DTO (solo datos del empleado)
+     */
+    private EmpleadoCompletoDTO convertirEntidadBasicaADTO(Empleado empleado) {
+        EmpleadoCompletoDTO dto = new EmpleadoCompletoDTO();
+        dto.setIdUsuario(empleado.getIdUsuario());
+        dto.setNombre(empleado.getNombre());
+        dto.setApellido(empleado.getApellido());
+        dto.setEmail(empleado.getCorreoInstitucional());
+        dto.setNumeroDocumento(empleado.getCedulaIdentidad());
+        dto.setCargo(empleado.getCargo());
+        dto.setActivo(empleado.isActivo());
+        dto.setTelefono(empleado.getTelefono());
+        return dto;
     }
     // ========== ACTUALIZAR EMPLEADO ==========
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {

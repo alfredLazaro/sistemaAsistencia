@@ -39,4 +39,22 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Integer> {
            "LEFT JOIN FETCH e.asistencias a " +
            "ORDER BY e.nombre, e.apellido")
     List<Empleado> findAllWithHorariosAndAsistencias();
+        // Método 1: Solo empleados con horarios
+    @Query("SELECT DISTINCT e FROM Empleado e " +
+           "LEFT JOIN FETCH e.horarios h " +
+           "ORDER BY e.nombre, e.apellido")
+    List<Empleado> findAllWithHorarios();
+    
+    // Método 2: Solo empleados con asistencias
+    @Query("SELECT DISTINCT e FROM Empleado e " +
+           "LEFT JOIN FETCH e.asistencias a " +
+           "ORDER BY e.nombre, e.apellido")
+    List<Empleado> findAllWithAsistencias();
+    
+    // Método 3: Empleado específico con todo
+    @Query("SELECT DISTINCT e FROM Empleado e " +
+           "LEFT JOIN FETCH e.horarios h " +
+           "LEFT JOIN FETCH e.asistencias a " +
+           "WHERE e.idUsuario = :id")
+    Optional<Empleado> findByIdWithHorariosAndAsistencias(@Param("id") Integer id);
 }
