@@ -1,4 +1,4 @@
-package com.asistencia.demo.controller;
+/* package com.asistencia.demo.controller;
 
 import com.asistencia.demo.dto.asistencia.AsistenciaEntradaRequestDTO;
 import com.asistencia.demo.dto.asistencia.AsistenciaRequestDTO;
@@ -90,3 +90,4 @@ public class AsistenciaController {
         return ResponseEntity.ok(asistencias);
     }
 }
+ */

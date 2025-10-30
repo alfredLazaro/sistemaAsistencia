@@ -1,4 +1,4 @@
-package com.asistencia.demo.service;
+/* package com.asistencia.demo.service;
 
 import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
@@ -158,31 +158,7 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         return convertToRegistroResponseDTO(savedAsistencia, "Salida registrada exitosamente");
     }
 
-  /*   @Override
-    public AsistenciaRegistroResponseDTO registrarAsistenciaCompleta(AsistenciaCompletaRequestDTO request) {
-        Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
-        
-        // Verificar si ya existe asistencia para este día
-        if (existeAsistenciaDelDia(request.getIdEmpleado(), request.getFecha())) {
-            throw new RuntimeException("Ya existe un registro de asistencia para este empleado en la fecha especificada");
-        }
-        
-        Ubicacion ubicacion = ubicacionRepository.findById(request.getIdUbicacion())
-                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
-        
-        Asistencia asistencia = new Asistencia(
-            request.getFecha(), 
-            request.getHoraEntrada(), 
-            request.getHoraSalida(), 
-            empleado, 
-            ubicacion
-        );
-        asistencia.setEstado(determinarEstadoCompleto(request.getHoraEntrada(), request.getHoraSalida()));
-        
-        Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
-        return convertToRegistroResponseDTO(savedAsistencia, "Asistencia completa registrada exitosamente");
-    } */
+ 
 
     // ========== CONSULTAS ==========
     
@@ -411,4 +387,29 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     public List<Asistencia> findEntitiesByEmpleado(Empleado empleado) {
         return asistenciaRepository.findByEmpleado(empleado);
     }
-}
+} */
+ /*   @Override
+    public AsistenciaRegistroResponseDTO registrarAsistenciaCompleta(AsistenciaCompletaRequestDTO request) {
+        Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+        
+        // Verificar si ya existe asistencia para este día
+        if (existeAsistenciaDelDia(request.getIdEmpleado(), request.getFecha())) {
+            throw new RuntimeException("Ya existe un registro de asistencia para este empleado en la fecha especificada");
+        }
+        
+        Ubicacion ubicacion = ubicacionRepository.findById(request.getIdUbicacion())
+                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
+        
+        Asistencia asistencia = new Asistencia(
+            request.getFecha(), 
+            request.getHoraEntrada(), 
+            request.getHoraSalida(), 
+            empleado, 
+            ubicacion
+        );
+        asistencia.setEstado(determinarEstadoCompleto(request.getHoraEntrada(), request.getHoraSalida()));
+        
+        Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
+        return convertToRegistroResponseDTO(savedAsistencia, "Asistencia completa registrada exitosamente");
+    } */

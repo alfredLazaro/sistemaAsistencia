@@ -59,7 +59,11 @@ public class EmpleadoService {
             .map(this::convertirEntidadAResponseDTO)
             .collect(Collectors.toList());
     }
-
+public List<Empleado> listarEmpleadosComp() {
+        List<Empleado> empleados = empleadoRepository.findAll();
+        
+        return empleados;
+    }
     // ========== ACTUALIZAR EMPLEADO ==========
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
         // Validar permisos
