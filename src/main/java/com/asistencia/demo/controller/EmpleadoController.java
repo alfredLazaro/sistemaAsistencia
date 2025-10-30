@@ -3,6 +3,7 @@ package com.asistencia.demo.controller;
 import com.asistencia.demo.dto.empleado.EmpleadoCreateDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoResponseDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoUpdateDTO;
+import com.asistencia.demo.model.Empleado;
 import com.asistencia.demo.service.EmpleadoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,11 @@ public class EmpleadoController {
     @GetMapping
     public ResponseEntity<List<EmpleadoResponseDTO>> listarEmpleados() {
         List<EmpleadoResponseDTO> response = empleadoService.listarEmpleados();
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping
+    public ResponseEntity<List<Empleado>> listarEmpleadosTodo() {
+        List<Empleado> response = empleadoService.listarEmpleadosCompletos();
         return ResponseEntity.ok(response);
     }
     // Listar empleados activos

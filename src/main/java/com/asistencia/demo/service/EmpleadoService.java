@@ -54,7 +54,13 @@ public class EmpleadoService {
             .map(this::convertirEntidadAResponseDTO)
             .collect(Collectors.toList());
     }
-
+    @Transactional(readOnly = true)
+    public List<Empleado> listarEmpleadosCompletos() {
+        // Usar consulta optimizada para evitar problema N+1
+        List<Empleado> empleados = empleadoRepository.findAllWithHorariosAndAsistencias();
+        
+        return empleados;
+    }
     // ========== ACTUALIZAR EMPLEADO ==========
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
         // Validar permisos

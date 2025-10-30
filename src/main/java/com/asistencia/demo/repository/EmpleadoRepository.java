@@ -31,4 +31,12 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Integer> {
     // Contar empleados activos
     @Query("SELECT COUNT(e) FROM Empleado e WHERE e.activo = true")
     long countByActivoTrue();
+
+    @Query("SELECT DISTINCT e FROM Empleado e LEFT JOIN FETCH e.horarios WHERE e.idUsuario = :id")
+    Optional<Empleado> findByIdWithHorarios(@Param("id") Integer id);
+    @Query("SELECT DISTINCT e FROM Empleado e " +
+           "LEFT JOIN FETCH e.horarios h " +
+           "LEFT JOIN FETCH e.asistencias a " +
+           "ORDER BY e.nombre, e.apellido")
+    List<Empleado> findAllWithHorariosAndAsistencias();
 }
