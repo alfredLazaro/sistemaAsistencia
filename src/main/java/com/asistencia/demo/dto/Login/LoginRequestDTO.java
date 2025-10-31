@@ -3,9 +3,9 @@ package com.asistencia.demo.dto.login;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public class LoginRequestDTO {
-    @Schema(example="adm")
+    @Schema(example="admi")
     private String nombreUsuario;
-    @Schema(example="adm123")
+    @Schema(example="admi123")
     private String password;
 
     // Constructor vacío (necesario para frameworks como Spring)

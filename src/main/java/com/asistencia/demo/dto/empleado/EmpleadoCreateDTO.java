@@ -31,7 +31,7 @@ public class EmpleadoCreateDTO {
     
     @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
     @Pattern(regexp = "^[0-9+\\-\\s]*$", message = "Formato de teléfono no válido")
-    @Schema(example="+591 74013928")
+    @Schema(example="74013928")
     private String telefono;
     
     @NotBlank(message = "El cargo es obligatorio")
