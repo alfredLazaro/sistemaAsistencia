@@ -63,7 +63,7 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/empleados/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/supervisor/horarios/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/administradores/**").permitAll()
-
+                
                 // Restringir POST, PUT, DELETE a ADMIN
                 .requestMatchers(HttpMethod.POST, "/api/empleados/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/empleados/**").hasRole("ADMIN")
@@ -79,6 +79,8 @@ public class WebSecurityConfig {
 
                 // Ruta de autenticación pública
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/asistencias/**").permitAll()
+
                 .anyRequest().authenticated() // El resto requiere autenticación
             );
 

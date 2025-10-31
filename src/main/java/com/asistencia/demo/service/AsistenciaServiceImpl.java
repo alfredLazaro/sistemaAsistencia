@@ -1,9 +1,10 @@
-/* package com.asistencia.demo.service;
+package com.asistencia.demo.service;
 
 import com.asistencia.demo.model.Asistencia;
 import com.asistencia.demo.model.Empleado;
 import com.asistencia.demo.model.Horario;
 import com.asistencia.demo.dto.asistencia.*;
+import com.asistencia.demo.dto.horario.HorarioResumenDTO;
 import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionRequestDTO;
 import com.asistencia.demo.dto.ubicacion.ValidacionUbicacionResponseDTO;
 import com.asistencia.demo.model.Administrador;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -73,10 +75,189 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         asistenciaRepository.deleteById(id);
     }
 
-    // ========== OPERACIONES ESPECÍFICAS DE NEGOCIO ==========
+    // ========== MARCADO AUTOMÁTICO (NUEVO) ==========
     
     @Override
-    public AsistenciaRegistroResponseDTO registrarEntrada(AsistenciaEntradaRequestDTO request) {
+    public AsistenciaRegistroResponseDTO marcarAsistencia(AsistenciaMarcadoRequestDTO request) {
+        // Validar datos del request
+        if (!request.esValido()) {
+            return AsistenciaRegistroResponseDTO.error("Datos incompletos para el marcado de asistencia");
+        }
+        
+        // 1. Obtener empleado
+        Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + request.getIdEmpleado()));
+        
+        // 2. Determinar fecha y hora del marcado
+        LocalDateTime fechaHoraMarcado = request.tieneFechaHoraMarcado() ? 
+                request.getFechaHoraMarcado() : LocalDateTime.now();
+        LocalDate fecha = fechaHoraMarcado.toLocalDate();
+        LocalTime hora = fechaHoraMarcado.toLocalTime();
+        
+        // 3. Validar ubicación geográfica
+        ValidacionUbicacionResponseDTO validacionUbicacion = validarUbicacionMarcado(request);
+        if (!validacionUbicacion.getEsValida()) {
+            AsistenciaRegistroResponseDTO response = AsistenciaRegistroResponseDTO.error(
+                "Ubicación inválida: " + validacionUbicacion.getMensaje()
+            );
+            response.agregarAdvertencia("Distancia: " + String.format("%.2f", validacionUbicacion.getDistanciaMetros()) + " metros");
+            response.agregarAdvertencia("Radio permitido: " + validacionUbicacion.getRadioPermitido() + " metros");
+            return response;
+        }
+        
+        Ubicacion ubicacion = ubicacionRepository.findById(
+            request.tieneUbicacionEspecificada() ? 
+            request.getIdUbicacion() : 
+            validacionUbicacion.getUbicacion().getIdUbicacion()
+        ).orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
+        
+        // 4. Buscar horarios del día
+        List<Horario> horariosDelDia = horarioService.obtenerHorariosDelDia(empleado, fecha);
+        if (horariosDelDia.isEmpty()) {
+            return AsistenciaRegistroResponseDTO.error(
+                "No tiene horarios asignados para " + fecha.getDayOfWeek()
+            );
+        }
+        
+        // 5. Buscar horario que corresponda a la hora actual
+        Optional<Horario> horarioOpt = horarioService.encontrarHorarioParaMarcado(empleado, fecha, hora);
+        if (horarioOpt.isEmpty()) {
+            return AsistenciaRegistroResponseDTO.error(
+                "La hora " + hora + " no corresponde a ningún horario asignado"
+            );
+        }
+        Horario horario = horarioOpt.get();
+        
+        // 6. Verificar si ya existe asistencia del día
+        Optional<Asistencia> asistenciaExistenteOpt = asistenciaRepository
+                .findByEmpleadoAndFechaAsistencia(empleado, fecha)
+                .stream()
+                .findFirst();
+        
+        // 7. Determinar automáticamente si es ENTRADA o SALIDA
+        if (asistenciaExistenteOpt.isEmpty()) {
+            // NO HAY ASISTENCIA -> ES ENTRADA
+            return registrarEntradaAutomatica(empleado, fecha, hora, ubicacion, horario);
+        } else {
+            Asistencia asistenciaExistente = asistenciaExistenteOpt.get();
+            
+            // YA HAY ASISTENCIA -> Verificar si ya marcó salida
+            if (asistenciaExistente.getHoraSalidaMarcada() != null) {
+                // YA MARCÓ ENTRADA Y SALIDA -> ERROR
+                return AsistenciaRegistroResponseDTO.error(
+                    "Ya tiene registrada la entrada y salida para el día de hoy"
+                );
+            } else {
+                // TIENE ENTRADA PERO NO SALIDA -> ES SALIDA
+                return registrarSalidaAutomatica(asistenciaExistente, hora, ubicacion);
+            }
+        }
+    }
+    
+    // ========== MÉTODOS AUXILIARES PARA MARCADO AUTOMÁTICO ==========
+    
+    private AsistenciaRegistroResponseDTO registrarEntradaAutomatica(
+            Empleado empleado, 
+            LocalDate fecha, 
+            LocalTime hora, 
+            Ubicacion ubicacion, 
+            Horario horario) {
+        
+        // Determinar estado (PUNTUAL/TARDANZA)
+        String estado = horario.esPuntual(hora) ? "PUNTUAL" : "TARDANZA";
+        
+        // Crear asistencia
+        Asistencia asistencia = new Asistencia(fecha, hora, empleado, ubicacion, horario);
+        asistencia.setEstado(estado);
+        asistencia.setTipoMarcado("ENTRADA");
+        
+        // Guardar
+        Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
+        
+        // Crear respuesta
+        AsistenciaRegistroResponseDTO response = AsistenciaRegistroResponseDTO.entradaExitosa(
+            savedAsistencia.getIdAsistencia(),
+            fecha,
+            hora,
+            empleado.getNombre() + " " + empleado.getApellido(),
+            estado
+        );
+        
+        response.setUbicacionNombre(ubicacion.getNombre());
+        response.setHorarioAplicado(convertirHorarioAResumen(horario));
+        
+        // Agregar advertencia si llegó tarde
+        if ("TARDANZA".equals(estado)) {
+            long minutosRetraso = java.time.Duration.between(
+                horario.getHoraEntrada().plusMinutes(horario.getToleranciaMinutos()), 
+                hora
+            ).toMinutes();
+            response.agregarAdvertencia("Llegó " + minutosRetraso + " minutos tarde");
+        }
+        
+        return response;
+    }
+    
+    private AsistenciaRegistroResponseDTO registrarSalidaAutomatica(
+            Asistencia asistenciaExistente, 
+            LocalTime horaSalida, 
+            Ubicacion ubicacion) {
+        
+        // Marcar salida
+        asistenciaExistente.marcarSalida(horaSalida);
+        asistenciaExistente.setUbicacion(ubicacion); // Actualizar ubicación de salida
+        
+        // Si el estado era PUNTUAL y sigue así, actualizar a COMPLETO
+        if ("PUNTUAL".equals(asistenciaExistente.getEstado())) {
+            asistenciaExistente.setEstado("COMPLETO");
+        }
+        
+        // Guardar
+        Asistencia savedAsistencia = asistenciaRepository.save(asistenciaExistente);
+        
+        // Crear respuesta
+        AsistenciaRegistroResponseDTO response = AsistenciaRegistroResponseDTO.salidaExitosa(
+            savedAsistencia.getIdAsistencia(),
+            savedAsistencia.getFechaAsistencia(),
+            horaSalida,
+            savedAsistencia.getEmpleado().getNombre() + " " + savedAsistencia.getEmpleado().getApellido()
+        );
+        
+        response.setHoraEntradaMarcada(savedAsistencia.getHoraEntradaMarcada());
+        response.setHoraSalidaMarcada(horaSalida);
+        response.setUbicacionNombre(ubicacion.getNombre());
+        response.setEstadoAsistencia(savedAsistencia.getEstado());
+        
+        // Calcular duración de jornada
+        String duracion = calcularDuracionJornada(savedAsistencia);
+        response.agregarAdvertencia("Duración de jornada: " + duracion);
+        
+        return response;
+    }
+    
+    private ValidacionUbicacionResponseDTO validarUbicacionMarcado(AsistenciaMarcadoRequestDTO request) {
+        Integer idUbicacion = request.getIdUbicacion();
+        
+        // Si no especificó ubicación, buscar la más cercana (opcional)
+        if (idUbicacion == null) {
+            // Aquí podrías implementar lógica para encontrar la ubicación más cercana
+            // Por ahora lanzamos error
+            throw new RuntimeException("Debe especificar una ubicación");
+        }
+        
+        ValidacionUbicacionRequestDTO validacionRequest = new ValidacionUbicacionRequestDTO(
+            request.getLatitud(),
+            request.getLongitud(),
+            idUbicacion
+        );
+        
+        return ubicacionService.validarUbicacionParaAsistencia(validacionRequest);
+    }
+
+    // ========== MARCADO MANUAL (MANTENER PARA CASOS ESPECIALES) ==========
+    
+    @Override
+    public AsistenciaRegistroResponseDTO registrarEntradaManual(AsistenciaEntradaRequestDTO request) {
         Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         
@@ -116,17 +297,20 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         asistencia.setEstado(estado);
         
         Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
-        return convertToRegistroResponseDTO(savedAsistencia, "Entrada registrada exitosamente");
+        return convertToRegistroResponseDTO(savedAsistencia, "Entrada registrada manualmente");
     }
 
     @Override
-    public AsistenciaRegistroResponseDTO registrarSalida(AsistenciaSalidaRequestDTO request) {
+    public AsistenciaRegistroResponseDTO registrarSalidaManual(AsistenciaSalidaRequestDTO request) {
         Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
                 .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
         
         // Buscar asistencia de entrada del día
         Optional<Asistencia> asistenciaEntrada = asistenciaRepository
-                .findByEmpleadoAndFechaAsistenciaAndTipoMarcado(empleado, request.getFechaAsistencia(), "ENTRADA");
+                .findByEmpleadoAndFechaAsistencia(empleado, request.getFechaAsistencia())
+                .stream()
+                .filter(a -> "ENTRADA".equals(a.getTipoMarcado()) || a.getHoraEntradaMarcada() != null)
+                .findFirst();
         
         Asistencia asistencia;
         
@@ -141,24 +325,23 @@ public class AsistenciaServiceImpl implements AsistenciaService {
             asistencia.setUbicacion(ubicacion);
             
         } else {
-            // Crear nueva asistencia solo de salida (caso especial)
+            // Crear nueva asistencia solo de salida (caso especial - PERMITIDO)
             Ubicacion ubicacion = ubicacionRepository.findById(request.getIdUbicacion())
                     .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
             
             asistencia = new Asistencia();
             asistencia.setFechaAsistencia(request.getFechaAsistencia());
             asistencia.setHoraSalidaMarcada(request.getHoraSalida());
-            asistencia.setTipoMarcado("SALIDA");
+            asistencia.setTipoMarcado("SALIDA_SIN_ENTRADA");
             asistencia.setEmpleado(empleado);
             asistencia.setUbicacion(ubicacion);
-            asistencia.setEstado("REGISTRADO");
+            asistencia.setEstado("INCOMPLETO");
+            asistencia.agregarObservacion("Salida marcada sin registro de entrada");
         }
         
         Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
-        return convertToRegistroResponseDTO(savedAsistencia, "Salida registrada exitosamente");
+        return convertToRegistroResponseDTO(savedAsistencia, "Salida registrada manualmente");
     }
-
- 
 
     // ========== CONSULTAS ==========
     
@@ -277,6 +460,28 @@ public class AsistenciaServiceImpl implements AsistenciaService {
                 Optional.empty() : 
                 Optional.of(convertToResponseDTO(asistencias.get(0)));
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public boolean yaMarcoEntradaHoy(Integer idEmpleado, LocalDate fecha) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
+        return asistenciaRepository.findByEmpleadoAndFechaAsistencia(empleado, fecha)
+                .stream()
+                .anyMatch(a -> a.getHoraEntradaMarcada() != null);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public boolean yaMarcoSalidaHoy(Integer idEmpleado, LocalDate fecha) {
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
+                
+        return asistenciaRepository.findByEmpleadoAndFechaAsistencia(empleado, fecha)
+                .stream()
+                .anyMatch(a -> a.getHoraSalidaMarcada() != null);
+    }
 
     // ========== REPORTES Y ESTADÍSTICAS ==========
     
@@ -297,70 +502,77 @@ public class AsistenciaServiceImpl implements AsistenciaService {
                 .map(this::convertToResumenDTO)
                 .collect(Collectors.toList());
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<AsistenciaResumenDTO> encontrarAsistenciasIncompletas(LocalDate startDate, LocalDate endDate) {
+        return asistenciaRepository.findByFechaAsistenciaBetween(startDate, endDate)
+                .stream()
+                .filter(a -> a.getHoraSalidaMarcada() == null || a.getHoraEntradaMarcada() == null)
+                .map(this::convertToResumenDTO)
+                .collect(Collectors.toList());
+    }
 
     // ========== MÉTODOS DE CONVERSIÓN PRIVADOS ==========
     
     private AsistenciaResponseDTO convertToResponseDTO(Asistencia asistencia) {
-        return AsistenciaResponseDTO.builder()
-                .id(asistencia.getIdAsistencia())
-                .fechaAsistencia(asistencia.getFechaAsistencia())
-                .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
-                .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
-                .tipoMarcado(asistencia.getTipoMarcado())
-                .estado(asistencia.getEstado())
-                .observaciones(asistencia.getObservaciones())
-                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
-                .nombreEmpleado(asistencia.getEmpleado().getNombre()+" "+asistencia.getEmpleado().getApellido())
-                .idUbicacion(asistencia.getUbicacion().getId())
-                .nombreUbicacion(asistencia.getUbicacion().getNombre())
-                .idHorario(asistencia.getHorarios() != null ? asistencia.getHorarios().getId() : null)
-                .idAdministradorSupervisor(asistencia.getAdministradorSupervisor() != null ? 
-                        asistencia.getAdministradorSupervisor().getIdUsuario() : null)
-                .build();
+        AsistenciaResponseDTO dto = new AsistenciaResponseDTO();
+        dto.setIdAsistencia(asistencia.getIdAsistencia());
+        dto.setFechaAsistencia(asistencia.getFechaAsistencia());
+        dto.setHoraEntradaMarcada(asistencia.getHoraEntradaMarcada());
+        dto.setHoraSalidaMarcada(asistencia.getHoraSalidaMarcada());
+        dto.setTipoMarcado(asistencia.getTipoMarcado());
+        dto.setEstado(asistencia.getEstado());
+        dto.setObservaciones(asistencia.getObservaciones());
+
+        return dto;
     }
 
     private AsistenciaRegistroResponseDTO convertToRegistroResponseDTO(Asistencia asistencia, String mensaje) {
-        return AsistenciaRegistroResponseDTO.builder()
-                .id(asistencia.getIdAsistencia())
-                .fechaAsistencia(asistencia.getFechaAsistencia())
-                .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
-                .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
-                .tipoMarcado(asistencia.getTipoMarcado())
-                .estado(asistencia.getEstado())
-                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
-                .nombreEmpleado(asistencia.getEmpleado().getNombreCompleto())
-                .mensaje(mensaje)
-                .fechaRegistro(LocalDate.now())
-                .horaRegistro(LocalTime.now())
-                .build();
+        AsistenciaRegistroResponseDTO dto = new AsistenciaRegistroResponseDTO();
+        dto.setIdAsistencia(asistencia.getIdAsistencia());
+        dto.setTipoMarcado(asistencia.getTipoMarcado());
+        dto.setEstadoAsistencia(asistencia.getEstado());
+        dto.setFecha(asistencia.getFechaAsistencia());
+        dto.setHoraMarcada(asistencia.getHoraEntradaMarcada() != null ? 
+                asistencia.getHoraEntradaMarcada() : asistencia.getHoraSalidaMarcada());
+        dto.setHoraEntradaMarcada(asistencia.getHoraEntradaMarcada());
+        dto.setHoraSalidaMarcada(asistencia.getHoraSalidaMarcada());
+        dto.setMensaje(mensaje);
+        dto.setExitoso(true);
+        dto.setNombreEmpleado(asistencia.getEmpleado().getNombre() + " " + asistencia.getEmpleado().getApellido());
+        dto.setUbicacionNombre(asistencia.getUbicacion().getNombre());
+        
+/*         if (asistencia.getHorario() != null) {
+            dto.setHorarioAplicado(convertirHorarioAResumen(asistencia.getHorario()));
+        } */
+        
+        return dto;
     }
 
     private AsistenciaResumenDTO convertToResumenDTO(Asistencia asistencia) {
-        return AsistenciaResumenDTO.builder()
-                .id(asistencia.getIdAsistencia())
-                .fechaAsistencia(asistencia.getFechaAsistencia())
-                .horaEntradaMarcada(asistencia.getHoraEntradaMarcada())
-                .horaSalidaMarcada(asistencia.getHoraSalidaMarcada())
-                .estado(asistencia.getEstado())
-                .idEmpleado(asistencia.getEmpleado().getIdUsuario())
-                .nombreEmpleado(asistencia.getEmpleado().getNombreCompleto())
-                .duracionJornada(calcularDuracionJornada(asistencia))
-                .build();
+        AsistenciaResumenDTO dto = new AsistenciaResumenDTO();
+        dto.setIdAsistencia(asistencia.getIdAsistencia());
+        dto.setFechaAsistencia(asistencia.getFechaAsistencia());
+        dto.setHoraEntradaMarcada(asistencia.getHoraEntradaMarcada());
+        dto.setHoraSalidaMarcada(asistencia.getHoraSalidaMarcada());
+        dto.setEstado(asistencia.getEstado());
+        dto.setNombreEmpleado(asistencia.getEmpleado().getNombre() + " " + asistencia.getEmpleado().getApellido());
+        return dto;
+    }
+    
+    private HorarioResumenDTO convertirHorarioAResumen(Horario horario) {
+        return new HorarioResumenDTO(
+            horario.getIdHorario(),
+            horario.getDiaSemana(),
+            horario.getHoraEntrada(),
+            horario.getHoraSalida(),
+            horario.getToleranciaMinutos()
+        );
     }
 
     // ========== MÉTODOS PRIVADOS DE APOYO ==========
     
-    private String determinarEstadoEntrada(LocalTime horaEntrada) {
-        LocalTime horaLimite = LocalTime.of(9, 0); // Ejemplo: límite a las 9:00 AM
-        return horaEntrada.isAfter(horaLimite) ? "TARDANZA" : "PUNTUAL";
-    }
-    
-    private String determinarEstadoCompleto(LocalTime horaEntrada, LocalTime horaSalida) {
-        String estadoEntrada = determinarEstadoEntrada(horaEntrada);
-        // Puedes agregar más lógica aquí para determinar el estado completo
-        return estadoEntrada; // Por simplicidad, retornamos el estado de entrada
-    }
-
     private String calcularDuracionJornada(Asistencia asistencia) {
         if (asistencia.getHoraEntradaMarcada() != null && asistencia.getHoraSalidaMarcada() != null) {
             long minutos = java.time.Duration.between(
@@ -375,41 +587,12 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         return "00:00";
     }
 
-    // ========== MÉTODOS PARA USO INTERNO (si necesitas la entidad) ==========
+    // ========== MÉTODOS PARA USO INTERNO ==========
     
+    @Override
     @Transactional(readOnly = true)
     public Asistencia findEntityById(Integer id) {
         return asistenciaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Asistencia no encontrada con ID: " + id));
     }
-
-    @Transactional(readOnly = true)
-    public List<Asistencia> findEntitiesByEmpleado(Empleado empleado) {
-        return asistenciaRepository.findByEmpleado(empleado);
-    }
-} */
- /*   @Override
-    public AsistenciaRegistroResponseDTO registrarAsistenciaCompleta(AsistenciaCompletaRequestDTO request) {
-        Empleado empleado = empleadoRepository.findById(request.getIdEmpleado())
-                .orElseThrow(() -> new RuntimeException("Empleado no encontrado"));
-        
-        // Verificar si ya existe asistencia para este día
-        if (existeAsistenciaDelDia(request.getIdEmpleado(), request.getFecha())) {
-            throw new RuntimeException("Ya existe un registro de asistencia para este empleado en la fecha especificada");
-        }
-        
-        Ubicacion ubicacion = ubicacionRepository.findById(request.getIdUbicacion())
-                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada"));
-        
-        Asistencia asistencia = new Asistencia(
-            request.getFecha(), 
-            request.getHoraEntrada(), 
-            request.getHoraSalida(), 
-            empleado, 
-            ubicacion
-        );
-        asistencia.setEstado(determinarEstadoCompleto(request.getHoraEntrada(), request.getHoraSalida()));
-        
-        Asistencia savedAsistencia = asistenciaRepository.save(asistencia);
-        return convertToRegistroResponseDTO(savedAsistencia, "Asistencia completa registrada exitosamente");
-    } */
+}
