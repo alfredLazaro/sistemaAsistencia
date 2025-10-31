@@ -1,10 +1,13 @@
 package com.asistencia.demo.controller;
 
+import com.asistencia.demo.dto.empleado.EmpleadoCompletoDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoCreateDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoResponseDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoUpdateDTO;
-import com.asistencia.demo.model.Empleado;
+import com.asistencia.demo.dto.horario.HorarioResponseDTO;
 import com.asistencia.demo.service.EmpleadoService;
+import com.asistencia.demo.service.HorarioService;
+
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +24,8 @@ public class EmpleadoController {
     //INYECTAR EL SERVICE
     @Autowired
     private EmpleadoService empleadoService;
-
+    @Autowired
+    private HorarioService horarioService;
     //CREAR Empleado
     @Operation(summary = "Crear un nuevo empleado")
     @PostMapping
@@ -51,11 +55,14 @@ public class EmpleadoController {
         List<EmpleadoResponseDTO> response = empleadoService.listarEmpleados();
         return ResponseEntity.ok(response);
     }
-
-    @Operation(summary = "LISTAR todos los Empleados completos")
     @GetMapping("/all")
-    public ResponseEntity<List<Empleado>> listarEmpleadosComp() {
-        List<Empleado> response = empleadoService.listarEmpleadosComp();
+    public ResponseEntity<List<EmpleadoCompletoDTO>> listarEmpleadosTodo() {
+        List<EmpleadoCompletoDTO> response = empleadoService.listarEmpleadosCompletos();
+        for(EmpleadoCompletoDTO em:response){
+            List<HorarioResponseDTO> resHo=horarioService.obtenerHorariosPorEmpleado(em.getIdUsuario());
+            //agregar horario a EmpleadoCompleto
+            em.setHorarios(resHo);
+        }
         return ResponseEntity.ok(response);
     }
     // Listar empleados activos
