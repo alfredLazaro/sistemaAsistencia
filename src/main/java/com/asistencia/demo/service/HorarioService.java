@@ -105,7 +105,15 @@ public class HorarioService {
     }
     
     private DiaSemana obtenerDiaSemana(LocalDate fecha) {
-        return DiaSemana.valueOf(fecha.getDayOfWeek().name());
+        switch (fecha.getDayOfWeek()) {
+            case MONDAY: return DiaSemana.LUNES;
+            case TUESDAY: return DiaSemana.MARTES;
+            case WEDNESDAY: return DiaSemana.MIERCOLES;
+            case THURSDAY: return DiaSemana.JUEVES;
+            case FRIDAY: return DiaSemana.VIERNES;
+            case SATURDAY: return DiaSemana.SABADO;
+            default: throw new IllegalArgumentException("Día no válido");
+        }
     }
     // Método de conversión
     private HorarioResponseDTO convertirAResponseDTO(Horario horario) {
