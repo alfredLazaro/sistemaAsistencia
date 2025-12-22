@@ -22,6 +22,12 @@ public class Empleado extends Usuario{
     @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Asistencia> asistencias;
 
+    @OneToMany(mappedBy = "empleado", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Imagen> imagenes;
+
+    @ManyToOne
+    @JoinColumn(name = "ubicacion_id") 
+    private Ubicacion ubicacion;
     public Empleado(){}
 
     public Empleado(String nombre, String apellido, String cedulaIdentidad, String correoInstitucional, String telefono, String cargo) {
@@ -41,4 +47,8 @@ public class Empleado extends Usuario{
     public List<Asistencia> getAsistencias() { return asistencias; }
     public void setAsistencias(List<Asistencia> asistencias) { this.asistencias = asistencias; }
 
+    public List<Imagen> getImagenes(){ return imagenes;}
+    public void setImagenes(List<Imagen> imagenes) { this.imagenes=imagenes;}
+    public Ubicacion getUbicacion(){ return ubicacion;}
+    public void setUbicacion(Ubicacion ubicacion){ this.ubicacion=ubicacion;}
 }

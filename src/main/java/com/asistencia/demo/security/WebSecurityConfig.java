@@ -1,5 +1,7 @@
 package com.asistencia.demo.security;
 
+import java.util.Arrays;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +14,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpMethod;
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true)
@@ -38,7 +43,7 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .cors(cors -> cors.configure(http)) // Habilitar CORS
+            .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Habilitar CORS
             .csrf(csrf -> csrf.disable()) // Deshabilitar CSRF para APIs
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Sin estado para JWT
@@ -58,6 +63,9 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/empleados/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/supervisor/horarios/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/administradores/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/imagenes/descargar/**").permitAll() // O .authenticated()
+                .requestMatchers(HttpMethod.GET,"/api/ubicaciones/**").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/descriptores/**").permitAll()
 
                 // Restringir POST, PUT, DELETE a ADMIN
                 .requestMatchers(HttpMethod.POST, "/api/empleados/**").hasRole("ADMIN")
@@ -71,9 +79,22 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/administradores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/administradores/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/administradores/**").hasRole("ADMIN")
+                
+                .requestMatchers(HttpMethod.POST,"/api/imagenes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,"/api/imagenes/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,"/api/imagenes/**").hasRole("ADMIN")
 
+                .requestMatchers(HttpMethod.POST,"/api/ubicaciones/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,"/api/ubicaciones/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,"/api/ubicaciones/**").hasRole("ADMIN")
+
+                .requestMatchers(HttpMethod.POST,"/api/descriptores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,"/api/descriptores/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,"/api/descriptores/**").hasRole("ADMIN")
                 // Ruta de autenticación pública
                 .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/asistencias/**").permitAll()
+
                 .anyRequest().authenticated() // El resto requiere autenticación
             );
 
@@ -81,5 +102,54 @@ public class WebSecurityConfig {
         http.addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+     @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        
+        // Orígenes permitidos (frontend)
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+            "http://localhost:3000",  // React dev server
+            "http://localhost:4200",  // Angular dev server
+            "http://localhost:5173",  // Vite dev server
+            "http://localhost:8081"   // Otros puertos
+        ));
+        
+        // Métodos HTTP permitidos
+        configuration.setAllowedMethods(Arrays.asList(
+            "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
+        ));
+        
+        // Headers permitidos
+        configuration.setAllowedHeaders(Arrays.asList(
+            "Authorization", 
+            "Content-Type", 
+            "X-Requested-With", 
+            "Accept",
+            "Origin",
+            "Access-Control-Request-Method",
+            "Access-Control-Request-Headers",
+            "X-Admin-Id",
+            "X-Admin-ID", 
+            "x-admin-id"
+        ));
+        
+        // Headers expuestos al frontend
+        configuration.setExposedHeaders(Arrays.asList(
+            "Authorization",
+            "Content-Type"
+        ));
+        
+        // Permitir credenciales (cookies, auth headers)
+        configuration.setAllowCredentials(true);
+        
+        // Tiempo de cache para preflight requests
+        configuration.setMaxAge(3600L);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration); // Aplicar a todos los endpoints
+        
+        return source;
     }
 }

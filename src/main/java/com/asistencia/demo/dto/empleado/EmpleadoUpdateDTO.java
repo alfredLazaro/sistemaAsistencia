@@ -7,15 +7,13 @@ public class EmpleadoUpdateDTO {
 
     
     @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
-    @Schema( example = "+591 71302894")
+    @Schema( example = "71302894")
     private String telefono;
     
-    @NotBlank(message = "El cargo es obligatorio")
     @Size(min = 2, max = 100, message = "El cargo debe tener entre 2 y 100 caracteres")
     @Schema(example ="Software developer")
     private String cargo;
     
-    @NotNull(message = "El estado activo es obligatorio")
     private Boolean activo;
     
     // Constructores

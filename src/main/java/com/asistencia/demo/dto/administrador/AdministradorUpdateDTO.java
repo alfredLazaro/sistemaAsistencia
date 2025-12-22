@@ -16,7 +16,7 @@ public class AdministradorUpdateDTO {
     private String apellido;
     
     @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
-    @Schema(example="+591 64123525")
+    @Schema(example="64123525")
     private String telefono;
     
     @Size(min = 6, max = 30, message = "La contraseña debe tener entre 6 y 30 caracteres")

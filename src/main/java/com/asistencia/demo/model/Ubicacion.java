@@ -1,6 +1,8 @@
 package com.asistencia.demo.model;
 
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -29,7 +31,13 @@ public class Ubicacion {
     @OneToMany(mappedBy = "ubicacion")
     private List<Asistencia> asistencias;
     
-     public Ubicacion() {
+    @OneToMany(mappedBy = "ubicacion")
+    private List<Empleado> empleados = new ArrayList<>();
+    // Relación con Imagen (una sola imagen por ubicación)
+/*     @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "id_imagen", referencedColumnName = "idImagen")
+    private Imagen imagen; */
+    public Ubicacion() {
     }
     
     // Constructor con parámetros básicos
@@ -39,7 +47,6 @@ public class Ubicacion {
         this.latitud = latitud;
         this.longitud = longitud;
     }
-    
     // Constructor con todos los parámetros (excepto id y lista)
     public Ubicacion(String nombre, String direccion, Double latitud, Double longitud, Integer radioPermitidoMetros) {
         this.nombre = nombre;
@@ -48,67 +55,55 @@ public class Ubicacion {
         this.longitud = longitud;
         this.radioPermitidoMetros = radioPermitidoMetros;
     }
-    
     // ========== GETTERS ==========
     
     public Integer getIdUbicacion() {
         return idUbicacion;
     }
-    
     public String getNombre() {
         return nombre;
     }
-    
     public String getDireccion() {
         return direccion;
     }
-    
     public Double getLatitud() {
         return latitud;
     }
-    
     public Double getLongitud() {
         return longitud;
     }
-    
     public Integer getRadioPermitidoMetros() {
         return radioPermitidoMetros;
     }
-    
     public List<Asistencia> getAsistencias() {
         return asistencias;
     }
-    
+    public List<Empleado> getEmpleado(){ return empleados;}
+/*     public Imagen getImagen(){ return imagen;} */
     // ========== SETTERS ==========
-    
     public void setIdUbicacion(Integer idUbicacion) {
         this.idUbicacion = idUbicacion;
     }
-    
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
-    
     public void setDireccion(String direccion) {
         this.direccion = direccion;
     }
-    
     public void setLatitud(Double latitud) {
         this.latitud = latitud;
     }
-    
     public void setLongitud(Double longitud) {
         this.longitud = longitud;
     }
-    
     public void setRadioPermitidoMetros(Integer radioPermitidoMetros) {
         this.radioPermitidoMetros = radioPermitidoMetros;
     }
-    
     public void setAsistencias(List<Asistencia> asistencias) {
         this.asistencias = asistencias;
     }
-    
+    public void setEmpleado(List<Empleado> empleados){ this.empleados=empleados;}
+/*     public void setImagen(Imagen imagen){ this.imagen=imagen;} */
     // ========== MÉTODOS UTILES ==========
     
     // Método para agregar una asistencia a la lista

@@ -17,23 +17,23 @@ public class AdministradorCreateDTO {
     
     @NotBlank(message = "La cédula de identidad es obligatoria")
     @Size(min = 6, max = 15, message = "La cédula debe tener entre 6 y 15 caracteres")
-    @Schema(example="1234123525")
+    @Schema(example="12323525")
     private String cedulaIdentidad;
     
     @NotBlank(message = "El correo institucional es obligatorio")
     @Email(message = "El formato del correo no es válido")
     @Size(max = 100, message = "El correo no puede exceder 100 caracteres")
-    @Schema(example="34123541@est.umss.edu")
+    @Schema(example="7003541@est.umss.edu")
     private String correoInstitucional;
     
     @Size(max = 15, message = "El teléfono no puede exceder 15 caracteres")
-    @Schema(example="+591 63656733")
+    @Schema(example="63656733")
     private String telefono;
     
     @NotBlank(message = "El nombre de usuario es obligatorio")
-    @Size(min = 4, max = 20, message = "El nombre de usuario debe tener entre 4 y 20 caracteres")
+    @Size(min = 4, max = 20, message = "El nombre de Usuario debe tener entre 4 y 20 caracteres")
     @Pattern(regexp = "^[a-zA-Z0-9_]+$", message = "El nombre de usuario solo puede contener letras, números y guiones bajos")
-    @Schema(example="adm")
+    @Schema(example="admi")
     private String nombreUsuario;
     
     @NotBlank(message = "La contraseña es obligatoria")

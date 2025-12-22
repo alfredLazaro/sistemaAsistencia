@@ -1,10 +1,13 @@
 package com.asistencia.demo.service;
 
+import com.asistencia.demo.dto.empleado.EmpleadoCompletoDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoCreateDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoResponseDTO;
 import com.asistencia.demo.dto.empleado.EmpleadoUpdateDTO;
 import com.asistencia.demo.model.Empleado;
+import com.asistencia.demo.model.Ubicacion;
 import com.asistencia.demo.repository.EmpleadoRepository;
+import com.asistencia.demo.repository.UbicacionRepository;
 import com.asistencia.demo.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,7 +28,8 @@ public class EmpleadoService {
     private UsuarioRepository usuarioRepository;
     @Autowired
     private AuthService authService;
-    // ========== CREAR EMPLEADO ========== se planea verificar al administrador para que se pueda crear
+    @Autowired
+    private UbicacionRepository ubicacionRepository;
     public EmpleadoResponseDTO crearEmpleado(EmpleadoCreateDTO empleadoDTO, Integer adminId) {
         if (!authService.validarAdministrador(adminId)) {
             throw new RuntimeException("No tiene permisos para crear empleados");
@@ -38,7 +42,6 @@ public class EmpleadoService {
         return convertirEntidadAResponseDTO(empleadoGuardado);
     }
 
-    // ========== OBTENER EMPLEADO POR ID ==========
     public EmpleadoResponseDTO obtenerEmpleado(Integer id) {
         Empleado empleado = empleadoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
@@ -46,6 +49,12 @@ public class EmpleadoService {
         return convertirEntidadAResponseDTO(empleado);
     }
 
+    public Empleado findById(Integer id) {
+        Empleado empleado = empleadoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + id));
+        
+        return empleado;
+    }
     // ========== LISTAR TODOS LOS EMPLEADOS ==========
     public List<EmpleadoResponseDTO> listarEmpleados() {
         List<Empleado> empleados = empleadoRepository.findAll();
@@ -54,7 +63,38 @@ public class EmpleadoService {
             .map(this::convertirEntidadAResponseDTO)
             .collect(Collectors.toList());
     }
+    @Transactional(readOnly = true)
+    public List<EmpleadoCompletoDTO> listarEmpleadosCompletos() {
+        // Usar consulta optimizada para evitar problema N+1
+        List<Empleado> empleados = empleadoRepository.findAll();
+                // Convertir a DTOs y completar la información
+        return empleados.stream()
+                .map(this::construirEmpleadoCompleto)
+                .collect(Collectors.toList());
+    }
+    private EmpleadoCompletoDTO construirEmpleadoCompleto(Empleado empleado) {
+        EmpleadoCompletoDTO dto = convertirEntidadBasicaADTO(empleado);
+        return dto;
+    }
 
+    /**
+     * Conversión básica de Empleado a DTO (solo datos del empleado)
+     */
+    private EmpleadoCompletoDTO convertirEntidadBasicaADTO(Empleado empleado) {
+        EmpleadoCompletoDTO dto = new EmpleadoCompletoDTO();
+        dto.setIdUsuario(empleado.getIdUsuario());
+        dto.setNombre(empleado.getNombre());
+        dto.setApellido(empleado.getApellido());
+        dto.setEmail(empleado.getCorreoInstitucional());
+        dto.setcedulaIdentidad(empleado.getCedulaIdentidad());
+        dto.setCargo(empleado.getCargo());
+        dto.setActivo(empleado.isActivo());
+        dto.setTelefono(empleado.getTelefono());
+        if(empleado.getUbicacion()!=null){
+            dto.setIdUbicacion(empleado.getUbicacion().getIdUbicacion());
+        }
+        return dto;
+    }
     // ========== ACTUALIZAR EMPLEADO ==========
     public EmpleadoResponseDTO actualizarEmpleado(Integer id, EmpleadoUpdateDTO empleadoDTO, Integer adminId) {
         // Validar permisos
@@ -103,7 +143,6 @@ public class EmpleadoService {
         // ELIMINACIÓN PERMANENTE
         empleadoRepository.delete(empleado);
         
-        // RECOMENDADO: DESACTIVAR (soft delete)
         /* empleado.setActivo(false);
         empleadoRepository.save(empleado); */
     }
@@ -116,7 +155,22 @@ public class EmpleadoService {
             .map(this::convertirEntidadAResponseDTO)
             .collect(Collectors.toList());
     }
-
+    @Transactional
+    public void actualizarUbicacion(Integer idEmpleado, Integer idUbicacion) {
+        // Buscar empleado
+        Empleado empleado = empleadoRepository.findById(idEmpleado)
+                .orElseThrow(() -> new RuntimeException("Empleado no encontrado con ID: " + idEmpleado));
+        
+        // Buscar ubicación
+        Ubicacion ubicacion = ubicacionRepository.findById(idUbicacion)
+                .orElseThrow(() -> new RuntimeException("Ubicación no encontrada con ID: " + idUbicacion));
+        
+        // Actualizar ubicación
+        empleado.setUbicacion(ubicacion);
+        
+        // Guardar
+        empleadoRepository.save(empleado);
+    }
     // ========== MÉTODOS ADICIONALES ÚTILES ==========
     // BUSCAR EMPLEADOS ACTIVOS
     public List<EmpleadoResponseDTO> listarEmpleadosActivos() {
@@ -179,9 +233,15 @@ public class EmpleadoService {
     }
     private void actualizarTelfEmplead(Empleado empleado, EmpleadoUpdateDTO dto) {
         // Actualizar solo campos permitidos
-        empleado.setTelefono(dto.getTelefono());
-        empleado.setCargo(dto.getCargo());
-        empleado.setActivo(dto.getActivo());
+        if (dto.getTelefono() != null) {
+            empleado.setTelefono(dto.getTelefono());
+        }
+        if (dto.getCargo() != null) {
+            empleado.setCargo(dto.getCargo());
+        }
+        if (dto.getActivo() != null) {
+            empleado.setActivo(dto.getActivo());
+        }
         empleado.setUpdateDate(LocalDateTime.now());
         // NO actualizamos: cédula, correo (datos sensibles que no deberían cambiar)
     }

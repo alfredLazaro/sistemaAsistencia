@@ -23,7 +23,7 @@ public class Asistencia {
     @Column(name = "tipo_marcado", length = 20) // "ENTRADA", "SALIDA", "COMPLETO"
     private String tipoMarcado;
     
-    @Column(name = "estado", length = 20) // "PUNTUAL", "TARDANZA", "AUSENTE", "VACACION"
+    @Column(name = "estado", length = 20) // "PUNTUAL", "TARDANZA"
     private String estado;
     
     @Column(name = "observaciones", length = 255)
@@ -43,7 +43,11 @@ public class Asistencia {
     @ManyToOne
     @JoinColumn(name = "id_ubicacion")
     private Ubicacion ubicacion;
-    
+    // Relación MUCHOS a UNO: Una asistencia se marca para UN horario específico
+    @ManyToOne
+    @JoinColumn(name = "id_horario", nullable = false)
+    private Horario horario;
+
     @Column(name = "creation_date")
     private LocalDateTime creationDate;
     
@@ -52,11 +56,12 @@ public class Asistencia {
     
     // Constructor para marcado de entrada
     public Asistencia(LocalDate fechaAsistencia, LocalTime horaEntradaMarcada, 
-                     Empleado empleado, Ubicacion ubicacion) {
+                     Empleado empleado, Ubicacion ubicacion, Horario horario) {
         this.fechaAsistencia = fechaAsistencia;
         this.horaEntradaMarcada = horaEntradaMarcada;
         this.empleado = empleado;
         this.ubicacion = ubicacion;
+        this.horario = horario;
         this.tipoMarcado = "ENTRADA";
     }
     
@@ -139,7 +144,9 @@ public class Asistencia {
     public LocalDateTime getCreationDate() {
         return creationDate;
     }
-    
+    public Horario getHorario(){
+        return horario;
+    }
     // ========== SETTERS ==========
     
     public void setIdAsistencia(Integer idAsistencia) {
@@ -185,7 +192,9 @@ public class Asistencia {
     public void setCreationDate(LocalDateTime creationDate) {
         this.creationDate = creationDate;
     }
-    
+    public void setHorario(Horario horario){
+        this.horario=horario;
+    }
     // ========== MÉTODOS UTILES ==========
     
     // Método para marcar la salida

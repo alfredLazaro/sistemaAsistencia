@@ -1,5 +1,6 @@
 package com.asistencia.demo.config;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -7,7 +8,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
 import java.util.Map;
-
+/**
+ * @author Alfredo Lazaro
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -19,6 +22,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
 
+    // 2. Maneja recursos duplicados (nombres repetidos, etc.)
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateResource(DuplicateResourceException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error); // 409 - correcto para duplicados
+    }
     // Manejar errores de negocio (como cédula duplicada)
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleBusinessExceptions(RuntimeException ex) {
